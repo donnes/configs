@@ -84,8 +84,12 @@ class HealthTests(CliTestCase):
                       mise={'doctor': 1, 'ls': {'node': [{'version': '1.0.0', 'installed': False}],
                                                 'jj': [{'version': '1.0.0', 'installed': True}],
                                                 'npm:other': [{'version': '1.0.0', 'installed': True}]}})
-        self.write('shared/mise/conf.d/donnes.toml', '[tools]\nnode = "lts"\nbat = "latest"\n')
+        # mise leaves a tool for another OS out of its listing, so it is not missing here.
+        self.write('shared/mise/conf.d/donnes.toml',
+                   '[tools]\nnode = "lts"\nbat = "latest"\n"github:o/linux-only" = { version = "latest", os = ["linux"] }\n')
         report = self.health(1)
+        configured = self.check(report, 'fail', 'mise', 'not configured')
+        self.assertNotIn('linux-only', configured[0]['message'])
         warnings = self.warnings(report)
         for id in ['files:add managed block in ~/.zshenv', 'path:jj', 'path:npm:other',
                    'legacy:pyenv', 'duplicate:~/.bun/bin/jj']:

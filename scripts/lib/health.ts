@@ -30,7 +30,7 @@ const executables: Record<string, string> = {
   'aws-cli': 'aws', 'npm:cf': 'cf', 'github:voidzero-dev/vite-plus': 'vp', rust: 'rustfmt',
   'github:realm/SwiftLint': 'swiftlint', 'aqua:ktlint/ktlint': 'ktlint', 'github:detekt/detekt': 'detekt',
   'aqua:anomalyco/opencode': 'opencode', 'github:vercel-labs/agent-desktop': 'agent-desktop',
-  'npm:agent-browser': 'agent-browser',
+  'github:trycua/cua': 'cua-driver', 'npm:agent-browser': 'agent-browser',
   // Agent CLIs from Omarchy's /etc/mise/conf.d/omarchy-tools.toml.
   'antigravity-cli': 'agy', 'hey-cli': 'hey', 'oh-my-pi': 'omp', 'http:devin': 'devin', 'http:kiro-cli': 'kiro-cli',
   'npm:@deepseek-ai/dsh': 'dsh', 'npm:@kilocode/cli': 'kilo', 'npm:@minimax-ai/code': 'mcode',
@@ -84,12 +84,17 @@ function ago(time: number) {
   return hours < 1 ? `${Math.round(hours * 60)} min ago` : hours < 48 ? `${Math.round(hours)} h ago` : `${Math.round(hours / 24)} days ago`;
 }
 
-// The versions a fragment requests, from its [tools] table.
-function requested(fragment: string) {
+// The versions a fragment requests on this OS, from its [tools] table. mise
+// leaves out a tool whose `os` list names another OS.
+function requested(fragment: string, platform: 'macos' | 'linux') {
   if (!fs.existsSync(fragment)) return new Map<string, string>();
   const tools = fs.readFileSync(fragment, 'utf8').split(/^\[(?!tools\])/m)[0]?.split(/^\[tools\]$/m)[1] ?? '';
-  return new Map([...tools.matchAll(/^"?([^"=\s]+)"?\s*=\s*(?:"([^"]+)"|\{\s*version\s*=\s*"([^"]+)")/gm)]
-    .flatMap(([, tool, version, table]) => tool && (version ?? table) ? [[tool, version ?? table ?? '']] : []));
+  return new Map([...tools.matchAll(/^"?([^"=\s]+)"?\s*=\s*(?:"([^"]+)"|\{\s*version\s*=\s*"([^"]+)"(.*))/gm)]
+    .flatMap(([, tool, version, table, options]) => {
+      const os = options?.match(/\bos\s*=\s*\[([^\]]*)\]/)?.[1];
+      if (os !== undefined && !os.includes(`"${platform}"`)) return [];
+      return tool && (version ?? table) ? [[tool, version ?? table ?? '']] : [];
+    }));
 }
 
 export class Health {
@@ -319,7 +324,8 @@ export class Health {
     }
     const tools = Object.keys(listing);
     const fragments = miseFragments(this.repo, this.profile);
-    const shared = new Map(fragments.flatMap(fragment => [...requested(fragment)]));
+    const platform = this.profile === 'macos' ? 'macos' : 'linux';
+    const shared = new Map(fragments.flatMap(fragment => [...requested(fragment, platform)]));
     // A tool a fragment requests but mise does not list is not configured at all.
     const unconfigured = [...shared.keys()].filter(tool => !listing[tool]?.length);
     if (unconfigured.length) this.report('fail', `not configured: ${unconfigured.join(' ')}; is the shared fragment linked? run ./cli --dry-run --only mise`);
