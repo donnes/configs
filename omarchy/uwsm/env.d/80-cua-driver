@@ -1,0 +1,5 @@
+# Changes require a restart to take effect.
+
+# Cua Driver drives Wayland windows natively only with this set in its own
+# environment, which agent CLIs pass on to the `cua-driver mcp` they start.
+export CUA_DRIVER_RS_ENABLE_WAYLAND=1
