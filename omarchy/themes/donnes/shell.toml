@@ -9,7 +9,7 @@ size-vertical    = 34
 icon-slot        = 21
 
 [hyprland]
-active-border            = "#cba6f7"
+active-border            = "#e1ebf7"
 active-border-foreground = "#e1ebf7"
 
 [controls]
@@ -25,9 +25,9 @@ hover-cursor-border       = "#e1ebf7"
 hover-cursor-border-width = 0
 hover-cursor-border-alpha = 0.0
 
-focus-color        = "#cba6f7"
+focus-color        = "#e1ebf7"
 focus-fill-alpha   = 0.08
-focus-border       = "#cba6f7"
+focus-border       = "#e1ebf7"
 focus-border-width = 1
 focus-border-alpha = 0.7
 
@@ -69,7 +69,7 @@ text             = "#e1ebf7"
 border           = "#e1ebf7"
 border-alpha     = 0.1
 border-width     = 1
-countdown        = "#cba6f7"
+countdown        = "#e1ebf7"
 
 [launcher]
 background                = "#1c1c1e"
@@ -109,7 +109,7 @@ border-error     = "#fa6d80"
 border-alpha     = 0.12
 scrim            = "#111112"
 scrim-alpha      = 0.25
-accent           = "#cba6f7"
+accent           = "#e1ebf7"
 
 [lock]
 background       = "#1c1c1e"
@@ -118,15 +118,15 @@ text             = "#e1ebf7"
 placeholder      = "#6f7782"
 text-error       = "#fa6d80"
 border           = "#3a3a3e"
-border-active    = "#cba6f7"
+border-active    = "#e1ebf7"
 border-error     = "#fa6d80"
 border-alpha     = 1.0
-selection        = "#cba6f7"
+selection        = "#e1ebf7"
 selection-alpha  = 0.45
 
 [image-picker]
 text                    = "#e1ebf7"
-selected-border         = "#cba6f7"
+selected-border         = "#e1ebf7"
 selected-border-alpha   = 1.0
 unselected-border       = "#e1ebf7"
 unselected-border-alpha = 0.28

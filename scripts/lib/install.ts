@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { exists, Files, realPath, run, walk, within } from './files.ts';
+import { children, exists, Files, realPath, run, walk, within } from './files.ts';
 import { Skills } from './skills.ts';
 import { Agents } from './agents.ts';
 import { Mise } from './mise.ts';
@@ -424,8 +424,10 @@ export class Installer {
         await this.link('omarchy/helium-browser-flags.conf', '.config/helium-browser-flags.conf', uninstall);
         await this.tree('omarchy/bin', '.local/bin', uninstall);
         await this.tree('omarchy/hypr', '.config/hypr', uninstall);
-        await this.link('omarchy/themes/donnes', '.config/omarchy/themes/donnes', uninstall);
-        this.copy('omarchy/backgrounds/donnes', '.config/omarchy/backgrounds/donnes', uninstall);
+        for (const theme of children(this.source('omarchy/themes')).map(dir => path.basename(dir))) {
+          await this.link(`omarchy/themes/${theme}`, `.config/omarchy/themes/${theme}`, uninstall);
+          this.copy('omarchy/backgrounds/donnes', `.config/omarchy/backgrounds/${theme}`, uninstall);
+        }
       }
     });
     await this.component('git', async () => {

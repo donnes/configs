@@ -1,4 +1,4 @@
-local active_border_color = "rgba(cba6f7aa)"
+local active_border_color = "rgba(e1ebf7aa)"
 local inactive_border_color = "rgba(e1ebf714)"
 
 require("default.hypr.glass")()
