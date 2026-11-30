@@ -428,19 +428,18 @@ export class Installer {
         await this.tree('omarchy/hypr', '.config/hypr', uninstall);
         // Omarchy ignores Lua in a theme it cloned itself, but trusts a link to
         // the user's own checkout, so Europa is cloned beside this repo and linked.
-        const europa = this.destination('.donnes/omarchy-europa-theme'), theme = this.destination('.config/omarchy/themes/europa');
-        if (uninstall) this.files.unlink(europa, theme);
-        else {
-          if (!exists(europa)) {
-            this.files.log('clone', `${EUROPA_THEME} -> ${this.files.pretty(europa)}`);
-            if (!this.files.dryRun) run('gh', ['repo', 'clone', EUROPA_THEME, europa]);
-          }
-          await this.files.link(europa, theme);
+        const europa = this.destination('.donnes/omarchy-europa-theme');
+        if (!uninstall && !exists(europa)) {
+          this.files.log('clone', `${EUROPA_THEME} -> ${this.files.pretty(europa)}`);
+          if (!this.files.dryRun) run('gh', ['repo', 'clone', EUROPA_THEME, europa]);
         }
-        for (const variant of children(this.source('omarchy/themes')).map(dir => path.basename(dir))) {
-          await this.link(`omarchy/themes/${variant}`, `.config/omarchy/themes/${variant}`, uninstall);
-          this.copy(path.join(europa, 'backgrounds'), `.config/omarchy/backgrounds/${variant}`, uninstall);
+        const variants = children(path.join(europa, 'variants')).map(source => ({ name: `europa-${path.basename(source)}`, source }));
+        for (const { name, source } of [{ name: 'europa', source: europa }, ...variants]) {
+          const theme = this.destination(`.config/omarchy/themes/${name}`);
+          if (uninstall) this.files.unlink(source, theme);
+          else await this.files.link(source, theme);
         }
+        for (const { name } of variants) this.copy(path.join(europa, 'backgrounds'), `.config/omarchy/backgrounds/${name}`, uninstall);
       }
     });
     await this.component('git', async () => {

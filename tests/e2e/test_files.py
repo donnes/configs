@@ -111,10 +111,10 @@ class FilesTests(CliTestCase):
         self.write('omarchy/bashrc.local', '# bash')
         self.write('omarchy/tmux.local.conf', '# tmux')
         bindings = self.write('omarchy/hypr/bindings.lua', '-- bindings')
-        variant = self.write('omarchy/themes/europa-lime/colors.toml', 'mode = "dark"\n').parent
         self.boundary(gh={'repos': {'donnes/omarchy-europa-theme': {
-            'colors.toml': 'mode = "dark"\n', 'backgrounds/meadow.webp': 'meadow'}}})
+            'colors.toml': 'mode = "dark"\n', 'variants/lime/colors.toml': 'mode = "dark"\n', 'backgrounds/meadow.webp': 'meadow'}}})
         theme, checkout = self.home / '.config/omarchy/themes/europa', self.home / '.donnes/omarchy-europa-theme'
+        variant = self.home / '.config/omarchy/themes/europa-lime'
         wallpaper = self.home / '.config/omarchy/backgrounds/europa-lime/meadow.webp'
         for profile, shell, tmux in [('macos', '.zshenv', '.tmux.conf'),
                                      ('omarchy', '.bashrc', '.config/tmux/tmux.conf')]:
@@ -124,7 +124,9 @@ class FilesTests(CliTestCase):
                 block.chmod(0o640)
                 if profile == 'omarchy':
                     tmux_file = self.write(tmux, '# user tmux\n', home=True)
-                    # Earlier installs linked the wallpapers instead of copying them.
+                    # Earlier installs linked the variants from this repo and linked the wallpapers.
+                    variant.parent.mkdir(parents=True)
+                    variant.symlink_to(self.repo / 'omarchy/themes/europa-lime')
                     wallpaper.parent.mkdir(parents=True)
                     wallpaper.symlink_to(theme / 'backgrounds/meadow.webp')
                 self.cli('--only', 'shell,tmux', '--dry-run')
@@ -138,7 +140,7 @@ class FilesTests(CliTestCase):
                     self.assertEqual((self.home / '.config/hypr/bindings.lua').resolve(), bindings)
                     self.assertEqual(theme.resolve(), checkout)
                     self.assertEqual((checkout / 'colors.toml').read_text(), 'mode = "dark"\n')
-                    self.assertEqual((self.home / '.config/omarchy/themes/europa-lime').resolve(), variant)
+                    self.assertEqual(variant.resolve(), checkout / 'variants/lime')
                     self.assertFalse(wallpaper.is_symlink())
                     self.assertEqual(wallpaper.read_text(), 'meadow')
                     self.assertIn('source-file -q ~/.config/tmux/local.conf', tmux_file.read_text())
@@ -154,7 +156,7 @@ class FilesTests(CliTestCase):
                     self.assertFalse((self.home / '.config/hypr/bindings.lua').is_symlink())
                     self.assertFalse(theme.exists())
                     self.assertTrue((checkout / 'colors.toml').exists())
-                    self.assertFalse((self.home / '.config/omarchy/themes/europa-lime').exists())
+                    self.assertFalse(os.path.lexists(variant))
                     self.assertFalse(wallpaper.exists())
                     self.assertIn('# user tmux', tmux_file.read_text())
                     self.assertNotIn('donnes/configs', tmux_file.read_text())
@@ -216,7 +218,7 @@ class FilesTests(CliTestCase):
         self.cli('--only', 'skills')
         self.assertFalse(skill.parent.is_symlink())
         self.assertEqual(skill.read_text(), 'repository skill')
-        self.write('omarchy/themes/europa-lime/colors.toml', 'mode = "dark"\n')
+        self.write('.donnes/omarchy-europa-theme/variants/lime/colors.toml', 'mode = "dark"\n', home=True)
         wallpaper = self.write('.donnes/omarchy-europa-theme/backgrounds/meadow.webp', 'meadow', home=True)
         (self.home / '.config/omarchy/backgrounds').mkdir(parents=True)
         (self.home / '.config/omarchy/backgrounds/europa-lime').symlink_to(wallpaper.parent)
