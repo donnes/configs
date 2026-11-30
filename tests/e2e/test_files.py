@@ -111,11 +111,11 @@ class FilesTests(CliTestCase):
         self.write('omarchy/bashrc.local', '# bash')
         self.write('omarchy/tmux.local.conf', '# tmux')
         bindings = self.write('omarchy/hypr/bindings.lua', '-- bindings')
-        variant = self.write('omarchy/themes/donnes-lime/colors.toml', 'mode = "dark"\n').parent
-        self.boundary(gh={'repos': {'donnes/omarchy-donnes-theme': {
+        variant = self.write('omarchy/themes/europa-lime/colors.toml', 'mode = "dark"\n').parent
+        self.boundary(gh={'repos': {'donnes/omarchy-europa-theme': {
             'colors.toml': 'mode = "dark"\n', 'backgrounds/meadow.webp': 'meadow'}}})
-        theme, checkout = self.home / '.config/omarchy/themes/donnes', self.home / '.donnes/omarchy-donnes-theme'
-        wallpaper = self.home / '.config/omarchy/backgrounds/donnes-lime/meadow.webp'
+        theme, checkout = self.home / '.config/omarchy/themes/europa', self.home / '.donnes/omarchy-europa-theme'
+        wallpaper = self.home / '.config/omarchy/backgrounds/europa-lime/meadow.webp'
         for profile, shell, tmux in [('macos', '.zshenv', '.tmux.conf'),
                                      ('omarchy', '.bashrc', '.config/tmux/tmux.conf')]:
             with self.subTest(profile=profile):
@@ -124,9 +124,7 @@ class FilesTests(CliTestCase):
                 block.chmod(0o640)
                 if profile == 'omarchy':
                     tmux_file = self.write(tmux, '# user tmux\n', home=True)
-                    # Earlier installs linked the theme from this repo and linked its wallpapers.
-                    theme.parent.mkdir(parents=True)
-                    theme.symlink_to(self.repo / 'omarchy/themes/donnes')
+                    # Earlier installs linked the wallpapers instead of copying them.
                     wallpaper.parent.mkdir(parents=True)
                     wallpaper.symlink_to(theme / 'backgrounds/meadow.webp')
                 self.cli('--only', 'shell,tmux', '--dry-run')
@@ -140,7 +138,7 @@ class FilesTests(CliTestCase):
                     self.assertEqual((self.home / '.config/hypr/bindings.lua').resolve(), bindings)
                     self.assertEqual(theme.resolve(), checkout)
                     self.assertEqual((checkout / 'colors.toml').read_text(), 'mode = "dark"\n')
-                    self.assertEqual((self.home / '.config/omarchy/themes/donnes-lime').resolve(), variant)
+                    self.assertEqual((self.home / '.config/omarchy/themes/europa-lime').resolve(), variant)
                     self.assertFalse(wallpaper.is_symlink())
                     self.assertEqual(wallpaper.read_text(), 'meadow')
                     self.assertIn('source-file -q ~/.config/tmux/local.conf', tmux_file.read_text())
@@ -156,7 +154,7 @@ class FilesTests(CliTestCase):
                     self.assertFalse((self.home / '.config/hypr/bindings.lua').is_symlink())
                     self.assertFalse(theme.exists())
                     self.assertTrue((checkout / 'colors.toml').exists())
-                    self.assertFalse((self.home / '.config/omarchy/themes/donnes-lime').exists())
+                    self.assertFalse((self.home / '.config/omarchy/themes/europa-lime').exists())
                     self.assertFalse(wallpaper.exists())
                     self.assertIn('# user tmux', tmux_file.read_text())
                     self.assertNotIn('donnes/configs', tmux_file.read_text())
@@ -164,7 +162,7 @@ class FilesTests(CliTestCase):
                     self.cli('--only', 'shell')
                     self.assertEqual(wallpaper.read_text(), 'mine')
                     receipt = json.loads((self.home / '.local/state/donnes-configs/receipt.json').read_text())
-                    self.assertEqual(receipt['lastRun']['kept'], ['~/.config/omarchy/backgrounds/donnes-lime/meadow.webp'])
+                    self.assertEqual(receipt['lastRun']['kept'], ['~/.config/omarchy/backgrounds/europa-lime/meadow.webp'])
 
     def test_marker_block_is_replaced_in_place_and_malformed_markers_stop_the_install(self):
         self.write('macos/zshrc', '# zsh')
@@ -218,10 +216,10 @@ class FilesTests(CliTestCase):
         self.cli('--only', 'skills')
         self.assertFalse(skill.parent.is_symlink())
         self.assertEqual(skill.read_text(), 'repository skill')
-        self.write('omarchy/themes/donnes-lime/colors.toml', 'mode = "dark"\n')
-        wallpaper = self.write('.donnes/omarchy-donnes-theme/backgrounds/meadow.webp', 'meadow', home=True)
+        self.write('omarchy/themes/europa-lime/colors.toml', 'mode = "dark"\n')
+        wallpaper = self.write('.donnes/omarchy-europa-theme/backgrounds/meadow.webp', 'meadow', home=True)
         (self.home / '.config/omarchy/backgrounds').mkdir(parents=True)
-        (self.home / '.config/omarchy/backgrounds/donnes-lime').symlink_to(wallpaper.parent)
+        (self.home / '.config/omarchy/backgrounds/europa-lime').symlink_to(wallpaper.parent)
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
         for command in [[], ['uninstall']]:
             self.cli(*command, '--only', 'shell')

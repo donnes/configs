@@ -8,7 +8,7 @@ import { Agents } from './agents.ts';
 import { Mise } from './mise.ts';
 import { canPrompt } from './prompts.ts';
 
-const DONNES_THEME = 'donnes/omarchy-donnes-theme';
+const EUROPA_THEME = 'donnes/omarchy-europa-theme';
 
 export const components = ['packages', 'gh-extensions', 'apps', 'agents', 'skills', 'mise', 'atuin', 'nvim', 'gradle', 't3code', 'shell', 'tmux', 'git', 'tinycast', 'command-center', 'rea'] as const;
 export type Component = typeof components[number];
@@ -427,19 +427,19 @@ export class Installer {
         await this.tree('omarchy/bin', '.local/bin', uninstall);
         await this.tree('omarchy/hypr', '.config/hypr', uninstall);
         // Omarchy ignores Lua in a theme it cloned itself, but trusts a link to
-        // the user's own checkout, so Donnes is cloned beside this repo and linked.
-        const donnes = this.destination('.donnes/omarchy-donnes-theme'), theme = this.destination('.config/omarchy/themes/donnes');
-        if (uninstall) this.files.unlink(donnes, theme);
+        // the user's own checkout, so Europa is cloned beside this repo and linked.
+        const europa = this.destination('.donnes/omarchy-europa-theme'), theme = this.destination('.config/omarchy/themes/europa');
+        if (uninstall) this.files.unlink(europa, theme);
         else {
-          if (!exists(donnes)) {
-            this.files.log('clone', `${DONNES_THEME} -> ${this.files.pretty(donnes)}`);
-            if (!this.files.dryRun) run('gh', ['repo', 'clone', DONNES_THEME, donnes]);
+          if (!exists(europa)) {
+            this.files.log('clone', `${EUROPA_THEME} -> ${this.files.pretty(europa)}`);
+            if (!this.files.dryRun) run('gh', ['repo', 'clone', EUROPA_THEME, europa]);
           }
-          await this.files.link(donnes, theme);
+          await this.files.link(europa, theme);
         }
         for (const variant of children(this.source('omarchy/themes')).map(dir => path.basename(dir))) {
           await this.link(`omarchy/themes/${variant}`, `.config/omarchy/themes/${variant}`, uninstall);
-          this.copy(path.join(donnes, 'backgrounds'), `.config/omarchy/backgrounds/${variant}`, uninstall);
+          this.copy(path.join(europa, 'backgrounds'), `.config/omarchy/backgrounds/${variant}`, uninstall);
         }
       }
     });
