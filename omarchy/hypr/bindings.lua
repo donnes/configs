@@ -53,3 +53,6 @@ hl.unbind("SUPER + SHIFT + ALT + E")
 -- modifiers out of Hex's paste. The script toggles dictation and resumes
 -- music once the Bluetooth headset is back in music mode.
 o.bind("F10", "Toggle Hex dictation", "hex-dictation-toggle")
+
+-- Tinycast launcher and hotkeys, managed in Tinycast Settings.
+require("hypr.tinycast")
