@@ -10,3 +10,4 @@ claude = "latest"
 codex = "latest"
 # Google Antigravity CLI, `agy`. Omarchy ships it as antigravity-cli.
 antigravity-cli = "latest"
+muse = "latest"
