@@ -86,8 +86,9 @@ export function miseCurrent(directory: string): Record<string, MiseTool[]> {
 // run `mise use -g`, which refuses a tool two global files declare, so the agent
 // CLIs Omarchy installs itself are only in the macOS fragment.
 export function miseFragments(repo: string, profile: Profile) {
-  return [path.join(repo, 'shared/mise/conf.d/donnes.toml'),
-    ...profile === 'macos' ? [path.join(repo, 'macos/mise/conf.d/donnes-macos.toml')] : []];
+  return [path.join(repo, 'shared/mise/conf.d/donnes.toml'), profile === 'macos'
+    ? path.join(repo, 'macos/mise/conf.d/donnes-macos.toml')
+    : path.join(repo, 'omarchy/mise/conf.d/donnes-omarchy.toml')];
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

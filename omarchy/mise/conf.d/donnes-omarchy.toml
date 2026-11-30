@@ -1,0 +1,6 @@
+# Omarchy-only mise settings, linked to ~/.config/mise/conf.d/donnes-omarchy.toml.
+# Omarchy's omarchy-tools.toml declares these agent CLIs as lazy, so running
+# one installs it. Keep them uninstalled.
+
+[settings]
+disable_tools = ["opencode", "crush", "amp"]

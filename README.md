@@ -325,6 +325,10 @@ Zulu 17 on macOS and the latest OpenJDK (`jdk-openjdk` from
 `packages/omarchy.txt`) on Omarchy. Android builds on Omarchy use
 `jdk17-openjdk` through `JAVA_HOME` instead (Omarchy apps above).
 
+On Omarchy it also links `omarchy/mise/conf.d/donnes-omarchy.toml`, whose
+`disable_tools` keeps opencode, crush and amp uninstalled: Omarchy's
+`omarchy-tools.toml` declares them as lazy, so running one would install it.
+
 On Omarchy the CLI never edits Omarchy's files. Omarchy's `config.toml` replaces
 the shared list of version files mise reads, so the component appends the
 missing tools with `mise settings add`. Omarchy's other settings stay, including
