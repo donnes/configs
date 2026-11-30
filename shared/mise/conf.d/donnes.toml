@@ -41,6 +41,7 @@ rust = { version = "stable", components = "rustfmt,rust-analyzer" }
 # Accessibility grant holds. Cua publishes every driver release as a GitHub
 # prerelease of its monorepo.
 "github:trycua/cua" = { version = "latest", os = ["linux"], version_prefix = "cua-driver-rs-v", prerelease = true, asset_pattern = "cua-driver-rs-*-linux-x86_64-binary.tar.gz", filter_bins = "cua-driver" }
+"http:proton-drive" = { version = "0.9.0", os = ["linux"], bin = "proton-drive", platforms = { linux-x64 = { url = "https://proton.me/download/drive/cli/{{ version }}/linux-x64/proton-drive", checksum = "sha512:3533025ba69ae112b64e3e01fbcc1ad0688136a4043f6cf6a72886967d85fdcd9ec235479c2e113171614be5225bfba93427509a05ca5aa6071d924fa7e91ca8" } } }
 # Browser control for agents. Since 0.43 the npm package links straight to the
 # native binary for the platform, with no Node wrapper.
 "npm:agent-browser" = "latest"
