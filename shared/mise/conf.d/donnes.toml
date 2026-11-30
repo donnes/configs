@@ -56,8 +56,8 @@ idiomatic_version_file_enable_tools = ["node", "ruby", "python", "rust"]
 # `mise install` in the project instead.
 auto_install = false
 # npm-backed tools keep mise's default installer, which runs the build scripts
-# a tool's allow_builds approves, such as Omarchy's better-sqlite3 for
-# @minimax-ai/code. With npm.package_manager = "bun", mise ignores allow_builds.
+# a tool's allow_builds approves. With npm.package_manager = "bun", mise
+# ignores allow_builds.
 
 [settings.ruby]
 compile = false

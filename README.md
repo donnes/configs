@@ -309,7 +309,7 @@ mise manages language runtimes and agent CLIs on both profiles; Homebrew and
 pacman keep system packages. The `mise` component links
 `shared/mise/conf.d/donnes.toml` into `~/.config/mise/conf.d/`, and on macOS
 also `macos/mise/conf.d/donnes-macos.toml`, which holds the agent CLIs (claude,
-codex, antigravity-cli, grok). Omarchy manages those CLIs itself,
+codex, antigravity-cli). Omarchy manages those CLIs itself,
 and its `~/.local/bin` wrappers run `mise use -g`, which refuses a tool declared
 in two global files. mise loads the fragments
 before `~/.config/mise/config.toml`, which stays machine-owned: `mise use -g`
@@ -326,8 +326,9 @@ Zulu 17 on macOS and the latest OpenJDK (`jdk-openjdk` from
 `jdk17-openjdk` through `JAVA_HOME` instead (Omarchy apps above).
 
 On Omarchy it also links `omarchy/mise/conf.d/donnes-omarchy.toml`, whose
-`disable_tools` keeps opencode, crush, amp and kilo uninstalled: Omarchy's
-`omarchy-tools.toml` declares them as lazy, so running one would install it.
+`disable_tools` keeps every agent CLI but claude, codex and antigravity-cli
+uninstalled: Omarchy's `omarchy-tools.toml` declares them as lazy, so running
+one would install it.
 
 On Omarchy the CLI never edits Omarchy's files. Omarchy's `config.toml` replaces
 the shared list of version files mise reads, so the component appends the

@@ -32,9 +32,7 @@ const executables: Record<string, string> = {
   'github:trycua/cua': 'cua-driver', 'npm:agent-browser': 'agent-browser',
   'http:proton-drive': 'proton-drive',
   // Agent CLIs from Omarchy's /etc/mise/conf.d/omarchy-tools.toml.
-  'antigravity-cli': 'agy', 'hey-cli': 'hey', 'oh-my-pi': 'omp', 'http:devin': 'devin', 'http:kiro-cli': 'kiro-cli',
-  'npm:@deepseek-ai/dsh': 'dsh', 'npm:@minimax-ai/code': 'mcode',
-  'npm:@moonshot-ai/kimi-code': 'kimi', 'npm:command-code': 'command-code', 'npm:freebuff': 'freebuff',
+  'antigravity-cli': 'agy', 'hey-cli': 'hey',
 };
 const hour = 3_600_000;
 // Jobs with their expected interval, for spotting ones that stopped running.
