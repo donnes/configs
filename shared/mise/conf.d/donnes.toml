@@ -59,7 +59,7 @@ auto_install = false
 # a tool's allow_builds approves, such as Omarchy's better-sqlite3 for
 # @minimax-ai/code. With npm.package_manager = "bun", mise ignores allow_builds.
 # Omarchy's omarchy-tools.toml declares these agent CLIs; keep them uninstalled.
-disable_tools = ["opencode", "crush"]
+disable_tools = ["opencode", "crush", "amp"]
 
 [settings.ruby]
 compile = false
