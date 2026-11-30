@@ -3,4 +3,4 @@
 # one installs it. Keep them uninstalled.
 
 [settings]
-disable_tools = ["opencode", "crush", "amp"]
+disable_tools = ["opencode", "crush", "amp", "npm:@kilocode/cli"]

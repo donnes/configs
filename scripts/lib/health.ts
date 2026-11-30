@@ -33,7 +33,7 @@ const executables: Record<string, string> = {
   'http:proton-drive': 'proton-drive',
   // Agent CLIs from Omarchy's /etc/mise/conf.d/omarchy-tools.toml.
   'antigravity-cli': 'agy', 'hey-cli': 'hey', 'oh-my-pi': 'omp', 'http:devin': 'devin', 'http:kiro-cli': 'kiro-cli',
-  'npm:@deepseek-ai/dsh': 'dsh', 'npm:@kilocode/cli': 'kilo', 'npm:@minimax-ai/code': 'mcode',
+  'npm:@deepseek-ai/dsh': 'dsh', 'npm:@minimax-ai/code': 'mcode',
   'npm:@moonshot-ai/kimi-code': 'kimi', 'npm:command-code': 'command-code', 'npm:freebuff': 'freebuff',
 };
 const hour = 3_600_000;

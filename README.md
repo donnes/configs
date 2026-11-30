@@ -326,7 +326,7 @@ Zulu 17 on macOS and the latest OpenJDK (`jdk-openjdk` from
 `jdk17-openjdk` through `JAVA_HOME` instead (Omarchy apps above).
 
 On Omarchy it also links `omarchy/mise/conf.d/donnes-omarchy.toml`, whose
-`disable_tools` keeps opencode, crush and amp uninstalled: Omarchy's
+`disable_tools` keeps opencode, crush, amp and kilo uninstalled: Omarchy's
 `omarchy-tools.toml` declares them as lazy, so running one would install it.
 
 On Omarchy the CLI never edits Omarchy's files. Omarchy's `config.toml` replaces
