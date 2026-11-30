@@ -1,11 +1,11 @@
 # Omarchy-only mise settings, linked to ~/.config/mise/conf.d/donnes-omarchy.toml.
 # Omarchy's omarchy-tools.toml declares these agent CLIs as lazy, so running
-# one installs it. Keep every agent CLI but claude, codex, antigravity-cli and
-# muse uninstalled.
+# one installs it. Keep every agent CLI but claude, codex, antigravity-cli, grok
+# and muse uninstalled.
 
 [settings]
 disable_tools = [
-  "amp", "copilot", "crush", "cursor-agent", "grok", "http:devin", "http:kiro-cli",
+  "amp", "copilot", "crush", "cursor-agent", "http:devin", "http:kiro-cli",
   "npm:@deepseek-ai/dsh", "npm:@kilocode/cli", "npm:@minimax-ai/code", "npm:@moonshot-ai/kimi-code",
   "npm:command-code", "npm:freebuff", "oh-my-pi", "opencode", "ori", "pi", "qwen",
 ]
