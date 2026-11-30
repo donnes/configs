@@ -331,9 +331,9 @@ missing tools with `mise settings add`. Omarchy's other settings stay, including
 `upgrade.auto_prune = false`, which keeps `mise up` from deleting a version a
 running session uses; the daily prune does the cleanup instead.
 
-opencode stays uninstalled on both machines: the shared fragment lists it in
-`disable_tools`, which keeps Omarchy's `omarchy-tools.toml` entry from
-installing it.
+opencode and crush stay uninstalled on both machines: the shared fragment
+lists them in `disable_tools`, which keeps Omarchy's `omarchy-tools.toml`
+entries from installing them.
 
 `mise prune` runs daily (a launchd agent on macOS, `mise-prune.timer` on
 Omarchy). It deletes versions that no tracked config selects and keeps those a
