@@ -111,14 +111,11 @@ class FilesTests(CliTestCase):
         self.write('omarchy/bashrc.local', '# bash')
         self.write('omarchy/tmux.local.conf', '# tmux')
         bindings = self.write('omarchy/hypr/bindings.lua', '-- bindings')
-        theme = self.write('omarchy/themes/donnes/colors.toml', 'mode = "dark"\n').parent
         variant = self.write('omarchy/themes/donnes-lime/colors.toml', 'mode = "dark"\n').parent
-        variant_wallpaper = self.home / '.config/omarchy/backgrounds/donnes-lime/meadow.webp'
-        stock = self.write('stock/meadow.webp', 'meadow', home=True)
-        (self.repo / 'omarchy/backgrounds/donnes').mkdir(parents=True)
-        (self.repo / 'omarchy/backgrounds/donnes/meadow.webp').symlink_to(stock)
-        (self.repo / 'omarchy/backgrounds/donnes/removed.webp').symlink_to(self.home / 'stock/removed.webp')
-        wallpaper = self.home / '.config/omarchy/backgrounds/donnes/meadow.webp'
+        self.boundary(gh={'repos': {'donnes/omarchy-donnes-theme': {
+            'colors.toml': 'mode = "dark"\n', 'backgrounds/meadow.webp': 'meadow'}}})
+        theme, checkout = self.home / '.config/omarchy/themes/donnes', self.home / '.donnes/omarchy-donnes-theme'
+        wallpaper = self.home / '.config/omarchy/backgrounds/donnes-lime/meadow.webp'
         for profile, shell, tmux in [('macos', '.zshenv', '.tmux.conf'),
                                      ('omarchy', '.bashrc', '.config/tmux/tmux.conf')]:
             with self.subTest(profile=profile):
@@ -127,8 +124,11 @@ class FilesTests(CliTestCase):
                 block.chmod(0o640)
                 if profile == 'omarchy':
                     tmux_file = self.write(tmux, '# user tmux\n', home=True)
+                    # Earlier installs linked the theme from this repo and linked its wallpapers.
+                    theme.parent.mkdir(parents=True)
+                    theme.symlink_to(self.repo / 'omarchy/themes/donnes')
                     wallpaper.parent.mkdir(parents=True)
-                    wallpaper.symlink_to(stock)
+                    wallpaper.symlink_to(theme / 'backgrounds/meadow.webp')
                 self.cli('--only', 'shell,tmux', '--dry-run')
                 self.assertEqual(block.read_text(), 'export USER_SETTING=1\n')
                 self.cli('--only', 'shell,tmux')
@@ -138,9 +138,9 @@ class FilesTests(CliTestCase):
                 self.assertEqual(block.read_text().count('# <<< donnes/configs <<<'), 1)
                 if profile == 'omarchy':
                     self.assertEqual((self.home / '.config/hypr/bindings.lua').resolve(), bindings)
-                    self.assertEqual((self.home / '.config/omarchy/themes/donnes').resolve(), theme)
+                    self.assertEqual(theme.resolve(), checkout)
+                    self.assertEqual((checkout / 'colors.toml').read_text(), 'mode = "dark"\n')
                     self.assertEqual((self.home / '.config/omarchy/themes/donnes-lime').resolve(), variant)
-                    self.assertEqual(variant_wallpaper.read_text(), 'meadow')
                     self.assertFalse(wallpaper.is_symlink())
                     self.assertEqual(wallpaper.read_text(), 'meadow')
                     self.assertIn('source-file -q ~/.config/tmux/local.conf', tmux_file.read_text())
@@ -154,9 +154,9 @@ class FilesTests(CliTestCase):
                 self.assertNotIn('donnes/configs', block.read_text())
                 if profile == 'omarchy':
                     self.assertFalse((self.home / '.config/hypr/bindings.lua').is_symlink())
-                    self.assertFalse((self.home / '.config/omarchy/themes/donnes').exists())
+                    self.assertFalse(theme.exists())
+                    self.assertTrue((checkout / 'colors.toml').exists())
                     self.assertFalse((self.home / '.config/omarchy/themes/donnes-lime').exists())
-                    self.assertFalse(variant_wallpaper.exists())
                     self.assertFalse(wallpaper.exists())
                     self.assertIn('# user tmux', tmux_file.read_text())
                     self.assertNotIn('donnes/configs', tmux_file.read_text())
@@ -164,7 +164,7 @@ class FilesTests(CliTestCase):
                     self.cli('--only', 'shell')
                     self.assertEqual(wallpaper.read_text(), 'mine')
                     receipt = json.loads((self.home / '.local/state/donnes-configs/receipt.json').read_text())
-                    self.assertEqual(receipt['lastRun']['kept'], ['~/.config/omarchy/backgrounds/donnes/meadow.webp'])
+                    self.assertEqual(receipt['lastRun']['kept'], ['~/.config/omarchy/backgrounds/donnes-lime/meadow.webp'])
 
     def test_marker_block_is_replaced_in_place_and_malformed_markers_stop_the_install(self):
         self.write('macos/zshrc', '# zsh')
@@ -218,17 +218,14 @@ class FilesTests(CliTestCase):
         self.cli('--only', 'skills')
         self.assertFalse(skill.parent.is_symlink())
         self.assertEqual(skill.read_text(), 'repository skill')
-        self.write('omarchy/themes/donnes/colors.toml', 'mode = "dark"\n')
-        stock = self.write('stock/meadow.webp', 'meadow', home=True)
-        wallpapers = self.repo / 'omarchy/backgrounds/donnes'
-        wallpapers.mkdir(parents=True)
-        (wallpapers / 'meadow.webp').symlink_to(stock)
+        self.write('omarchy/themes/donnes-lime/colors.toml', 'mode = "dark"\n')
+        wallpaper = self.write('.donnes/omarchy-donnes-theme/backgrounds/meadow.webp', 'meadow', home=True)
         (self.home / '.config/omarchy/backgrounds').mkdir(parents=True)
-        (self.home / '.config/omarchy/backgrounds/donnes').symlink_to(wallpapers)
+        (self.home / '.config/omarchy/backgrounds/donnes-lime').symlink_to(wallpaper.parent)
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
         for command in [[], ['uninstall']]:
             self.cli(*command, '--only', 'shell')
-            self.assertEqual(os.readlink(wallpapers / 'meadow.webp'), str(stock))
+            self.assertEqual(wallpaper.read_text(), 'meadow')
 
     def test_uncomparable_conflict_keeps_local_and_continues_install(self):
         source = self.write('shared/atuin/config.toml', 'repository')

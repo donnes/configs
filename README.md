@@ -119,7 +119,7 @@ Always inspect `./cli --dry-run` first.
 ## Layout
 
 - `shared/`: agent, editor, Neovim, Atuin, and tool overlays
-- `omarchy/`: bash/tmux deltas, vendored Omarchy Neovim keepers, `omarchy/bin` scripts linked into `~/.local/bin`, Helium's WebGPU flags (`helium-browser-flags.conf`), and Hyprland keybindings (`hypr/bindings.lua`, linked by `shell`)
+- `omarchy/`: bash/tmux deltas, vendored Omarchy Neovim keepers, `omarchy/bin` scripts linked into `~/.local/bin`, Helium's WebGPU flags (`helium-browser-flags.conf`), Hyprland keybindings (`hypr/bindings.lua`, linked by `shell`), and the Donnes theme's accent variants (`themes/donnes-*`). The Donnes theme itself lives in [donnes/omarchy-donnes-theme](https://github.com/donnes/omarchy-donnes-theme): `shell` clones it to `~/.donnes/omarchy-donnes-theme` when missing, links it as `~/.config/omarchy/themes/donnes` (Omarchy ignores `hyprland.lua` in a theme `omarchy-theme-install` cloned, but loads it through a link), and gives each variant a copy of its wallpapers. Edit the theme in that checkout, and repeat a change in the variants when it applies to them
 - `macos/`: full zsh, git, and tmux configuration, plus `macos/bin` scripts linked into `~/.local/bin`
 - `macos/tinycast/`: Raycast-style script commands linked into `~/Scripts/Tinycast`; import that folder once from Tinycast's custom commands settings
 - `shared/git/ignore`: the global gitignore on both machines, linked to `~/.config/git/ignore`; only macOS also gets `macos/gitconfig`

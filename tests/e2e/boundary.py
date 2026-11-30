@@ -182,6 +182,15 @@ def gh():
             done(1, err=f'there is already an installed extension that provides the "{args[2]}" command')
         extensions.append(args[2])
         done()
+    # The repos state maps a repository to the files it holds.
+    if args[:2] == ['repo', 'clone'] and len(args) == 4 and args[2] in state['gh']['repos']:
+        checkout = Path(args[3])
+        if os.path.lexists(checkout):
+            done(1, err=f'fatal: destination path {checkout} already exists and is not an empty directory.')
+        for relative, content in state['gh']['repos'][args[2]].items():
+            (checkout / relative).parent.mkdir(parents=True, exist_ok=True)
+            (checkout / relative).write_text(content)
+        done()
     unexpected()
 
 

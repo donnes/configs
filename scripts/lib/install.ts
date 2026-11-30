@@ -8,6 +8,8 @@ import { Agents } from './agents.ts';
 import { Mise } from './mise.ts';
 import { canPrompt } from './prompts.ts';
 
+const DONNES_THEME = 'donnes/omarchy-donnes-theme';
+
 export const components = ['packages', 'gh-extensions', 'apps', 'agents', 'skills', 'mise', 'atuin', 'nvim', 'gradle', 't3code', 'shell', 'tmux', 'git', 'tinycast', 'command-center', 'rea'] as const;
 export type Component = typeof components[number];
 export type Profile = 'macos' | 'omarchy';
@@ -169,8 +171,8 @@ export class Installer {
   }
 
   // Omarchy's wallpaper cycling compares resolved paths, so it never advances past a linked wallpaper.
-  private copy(source: string, destination: string, uninstall: boolean) {
-    const from = this.source(source), to = this.destination(destination), real = realPath(from);
+  private copy(from: string, destination: string, uninstall: boolean) {
+    const to = this.destination(destination), real = realPath(from);
     if (real !== undefined && realPath(to) === real) {
       this.files.log('keep', `${this.files.pretty(to)} resolves to ${this.files.pretty(from)}; replace it with a directory to install copies`);
       if (!uninstall && !this.files.dryRun) this.files.keep(to);
@@ -187,7 +189,7 @@ export class Installer {
         if (!this.files.dryRun) fs.unlinkSync(copy);
       } else if (current) this.files.log('skip', `${this.files.pretty(copy)} is current`);
       else if (stat && !(stat.isSymbolicLink() && realPath(copy) === stock)) {
-        this.files.log('keep', `${this.files.pretty(copy)} differs from ${this.files.pretty(file)}; delete it to install the repo's copy`);
+        this.files.log('keep', `${this.files.pretty(copy)} differs from ${this.files.pretty(file)}; delete it to install the theme's copy`);
         if (!this.files.dryRun) this.files.keep(copy);
       } else {
         this.files.log('copy', `${this.files.pretty(file)} -> ${this.files.pretty(copy)}`);
@@ -424,9 +426,20 @@ export class Installer {
         await this.link('omarchy/helium-browser-flags.conf', '.config/helium-browser-flags.conf', uninstall);
         await this.tree('omarchy/bin', '.local/bin', uninstall);
         await this.tree('omarchy/hypr', '.config/hypr', uninstall);
-        for (const theme of children(this.source('omarchy/themes')).map(dir => path.basename(dir))) {
-          await this.link(`omarchy/themes/${theme}`, `.config/omarchy/themes/${theme}`, uninstall);
-          this.copy('omarchy/backgrounds/donnes', `.config/omarchy/backgrounds/${theme}`, uninstall);
+        // Omarchy ignores Lua in a theme it cloned itself, but trusts a link to
+        // the user's own checkout, so Donnes is cloned beside this repo and linked.
+        const donnes = this.destination('.donnes/omarchy-donnes-theme'), theme = this.destination('.config/omarchy/themes/donnes');
+        if (uninstall) this.files.unlink(donnes, theme);
+        else {
+          if (!exists(donnes)) {
+            this.files.log('clone', `${DONNES_THEME} -> ${this.files.pretty(donnes)}`);
+            if (!this.files.dryRun) run('gh', ['repo', 'clone', DONNES_THEME, donnes]);
+          }
+          await this.files.link(donnes, theme);
+        }
+        for (const variant of children(this.source('omarchy/themes')).map(dir => path.basename(dir))) {
+          await this.link(`omarchy/themes/${variant}`, `.config/omarchy/themes/${variant}`, uninstall);
+          this.copy(path.join(donnes, 'backgrounds'), `.config/omarchy/backgrounds/${variant}`, uninstall);
         }
       }
     });

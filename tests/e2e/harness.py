@@ -33,7 +33,7 @@ COMMANDS = ['brew', 'curl', 'gh', 'yay', 'pacman', 'systemctl', 'launchctl', 'mi
 EMPTY_STATE = {
     'unexpected': [],
     'brew': {'formulae': [], 'casks': [], 'taps': [], 'targets': {}},
-    'gh': {'extensions': []},
+    'gh': {'extensions': [], 'repos': {}},
     'pacman': {'installed': [], 'aur': [], 'broken': False},
     'systemd': {'loaded': [], 'active': [], 'results': {}},
     'launchd': {'loaded': {}, 'exits': {}, 'env': {}},
