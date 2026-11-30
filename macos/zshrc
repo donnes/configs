@@ -26,10 +26,6 @@ alias cc-levers="claude --dangerously-skip-permissions --mcp-config ~/.mcp-profi
 alias cc-purpose="claude --dangerously-skip-permissions --mcp-config ~/.mcp-profiles/purpose.json --strict-mcp-config"
 alias codex-levers="CODEX_HOME=~/.codex-levers codex --dangerously-bypass-approvals-and-sandbox"
 alias codex-purpose="CODEX_HOME=~/.codex-purpose codex --dangerously-bypass-approvals-and-sandbox"
-# Separate MCP auth/config/state; AI-provider auth.json remains shared.
-# Project OpenCode config is disabled to keep these explicit MCP profiles separate.
-alias oc-levers='env -u OPENCODE_CONFIG -u OPENCODE_CONFIG_CONTENT OPENCODE_CONFIG_DIR="$HOME/.config/opencode-levers" XDG_CONFIG_HOME="$HOME/.local/share/opencode-profiles/levers/config" XDG_DATA_HOME="$HOME/.local/share/opencode-profiles/levers/data" XDG_STATE_HOME="$HOME/.local/share/opencode-profiles/levers/state" OPENCODE_DISABLE_PROJECT_CONFIG=true opencode' 
-alias oc-purpose='env -u OPENCODE_CONFIG -u OPENCODE_CONFIG_CONTENT OPENCODE_CONFIG_DIR="$HOME/.config/opencode-purpose" XDG_CONFIG_HOME="$HOME/.local/share/opencode-profiles/purpose/config" XDG_DATA_HOME="$HOME/.local/share/opencode-profiles/purpose/data" XDG_STATE_HOME="$HOME/.local/share/opencode-profiles/purpose/state" OPENCODE_DISABLE_PROJECT_CONFIG=true opencode'
 
 # Language
 export LANG=en_US.UTF-8

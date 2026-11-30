@@ -38,7 +38,7 @@ LEFTOVER_AGE = 12 * 3600
 DEV_PROCESS = re.compile(
     r"(^|/)(metro|idevicesyslog|qemu-system\S*|emulator|uvicorn|gunicorn|px0|chrome-headless-shell|adb)( |$)|"
     r"expo start|expo run|react-native start|/vite( |$)|next dev|next-server|next start|webpack serve|storybook|"
-    r"log stream|simctl spawn|opencode serve|docker compose|GradleDaemon|tsc .*--watch|"
+    r"log stream|simctl spawn|docker compose|GradleDaemon|tsc .*--watch|"
     r"(pnpm|npm|bun|yarn)( run)? (dev|start)( |$)"
 )
 

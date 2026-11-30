@@ -309,7 +309,7 @@ mise manages language runtimes and agent CLIs on both profiles; Homebrew and
 pacman keep system packages. The `mise` component links
 `shared/mise/conf.d/donnes.toml` into `~/.config/mise/conf.d/`, and on macOS
 also `macos/mise/conf.d/donnes-macos.toml`, which holds the agent CLIs (claude,
-codex, antigravity-cli, grok, opencode). Omarchy manages those CLIs itself,
+codex, antigravity-cli, grok). Omarchy manages those CLIs itself,
 and its `~/.local/bin` wrappers run `mise use -g`, which refuses a tool declared
 in two global files. mise loads the fragments
 before `~/.config/mise/config.toml`, which stays machine-owned: `mise use -g`
@@ -331,9 +331,9 @@ missing tools with `mise settings add`. Omarchy's other settings stay, including
 `upgrade.auto_prune = false`, which keeps `mise up` from deleting a version a
 running session uses; the daily prune does the cleanup instead.
 
-The macOS fragment pins opencode to `aqua:anomalyco/opencode` at `2`, because
-that backend's `latest` still resolves to the 1.x line. Omarchy's own opencode
-wrapper uses the registry's npm backend, whose `latest` is already 2.x.
+opencode stays uninstalled on both machines: the shared fragment lists it in
+`disable_tools`, which keeps Omarchy's `omarchy-tools.toml` entry from
+installing it.
 
 `mise prune` runs daily (a launchd agent on macOS, `mise-prune.timer` on
 Omarchy). It deletes versions that no tracked config selects and keeps those a

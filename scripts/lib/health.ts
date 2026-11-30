@@ -29,7 +29,7 @@ const legacyManagers = ['fnm', 'nvm', 'pyenv', 'rbenv', 'asdf', 'volta'];
 const executables: Record<string, string> = {
   'aws-cli': 'aws', 'npm:cf': 'cf', 'github:voidzero-dev/vite-plus': 'vp', rust: 'rustfmt',
   'github:realm/SwiftLint': 'swiftlint', 'aqua:ktlint/ktlint': 'ktlint', 'github:detekt/detekt': 'detekt',
-  'aqua:anomalyco/opencode': 'opencode', 'github:trycua/cua': 'cua-driver', 'npm:agent-browser': 'agent-browser',
+  'github:trycua/cua': 'cua-driver', 'npm:agent-browser': 'agent-browser',
   'http:proton-drive': 'proton-drive',
   // Agent CLIs from Omarchy's /etc/mise/conf.d/omarchy-tools.toml.
   'antigravity-cli': 'agy', 'hey-cli': 'hey', 'oh-my-pi': 'omp', 'http:devin': 'devin', 'http:kiro-cli': 'kiro-cli',

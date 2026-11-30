@@ -56,9 +56,10 @@ idiomatic_version_file_enable_tools = ["node", "ruby", "python", "rust"]
 # `mise install` in the project instead.
 auto_install = false
 # npm-backed tools keep mise's default installer, which runs the build scripts
-# a tool's allow_builds approves. Omarchy's opencode needs its postinstall;
-# with npm.package_manager = "bun", mise ignores allow_builds and opencode's
-# binary stays a stub that only prints an error.
+# a tool's allow_builds approves, such as Omarchy's better-sqlite3 for
+# @minimax-ai/code. With npm.package_manager = "bun", mise ignores allow_builds.
+# Omarchy's omarchy-tools.toml declares opencode; keep it uninstalled.
+disable_tools = ["opencode"]
 
 [settings.ruby]
 compile = false
