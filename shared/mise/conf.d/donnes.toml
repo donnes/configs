@@ -16,7 +16,7 @@ vercel = "latest"
 cloudflared = "latest"
 # Cloudflare's `cf` is in beta and mise's "latest" skips prereleases, which
 # resolves to a stale 0.x. Bump the pin until 1.0 ships.
-"npm:cf" = "1.0.0-beta.18"
+"npm:cf" = "1.0.0-rc.7"
 eza = "latest"
 fzf = "latest"
 zoxide = "latest"
@@ -41,7 +41,7 @@ rust = { version = "stable", components = "rustfmt,rust-analyzer" }
 # Accessibility grant holds. Cua publishes every driver release as a GitHub
 # prerelease of its monorepo.
 "github:trycua/cua" = { version = "latest", os = ["linux"], version_prefix = "cua-driver-rs-v", prerelease = true, asset_pattern = "cua-driver-rs-*-linux-x86_64-binary.tar.gz", filter_bins = "cua-driver" }
-"http:proton-drive" = { version = "0.9.0", os = ["linux"], bin = "proton-drive", platforms = { linux-x64 = { url = "https://proton.me/download/drive/cli/{{ version }}/linux-x64/proton-drive", checksum = "sha512:3533025ba69ae112b64e3e01fbcc1ad0688136a4043f6cf6a72886967d85fdcd9ec235479c2e113171614be5225bfba93427509a05ca5aa6071d924fa7e91ca8" } } }
+"http:proton-drive" = { version = "0.9.0", os = ["linux"], bin = "proton-drive", version_list_url = "https://proton.me/download/drive/cli/version.json", version_json_path = ".Releases[].Version", platforms = { linux-x64 = { url = "https://proton.me/download/drive/cli/{{ version }}/linux-x64/proton-drive", checksum = "sha512:3533025ba69ae112b64e3e01fbcc1ad0688136a4043f6cf6a72886967d85fdcd9ec235479c2e113171614be5225bfba93427509a05ca5aa6071d924fa7e91ca8" } } }
 # Browser control for agents. Since 0.43 the npm package links straight to the
 # native binary for the platform, with no Node wrapper.
 "npm:agent-browser" = "latest"
