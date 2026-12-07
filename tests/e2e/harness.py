@@ -88,8 +88,8 @@ class CliTestCase(unittest.TestCase):
         (self.repo / 'macos/bin').mkdir(parents=True)
         shutil.copy2(ROOT / 'macos/bin/xcode-node-env', self.repo / 'macos/bin/xcode-node-env')
         (self.repo / 'node_modules').symlink_to(ROOT / 'node_modules', target_is_directory=True)
-        self.write('macos/agents/CONTEXT.md', 'MAC_CONTEXT')
-        self.write('linux/agents/CONTEXT.md', 'LINUX_CONTEXT')
+        self.write('agents/instructions/macos.md', 'MAC_CONTEXT')
+        self.write('agents/instructions/omarchy.md', 'LINUX_CONTEXT')
         self.state_file = self.sandbox / 'boundary.json'
         self.state_file.write_text(json.dumps(EMPTY_STATE))
         for command in COMMANDS:

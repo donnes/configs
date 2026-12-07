@@ -5,32 +5,37 @@ import { children, exists, Files, realPath } from './files.ts';
 import { answer, canPrompt } from './prompts.ts';
 import type { Profile } from './install.ts';
 
-const SHARED = 'shared/skills';
+const ROOT = 'agents/skills';
+const FLEET = 'fleet';
+const OS_GROUPS: readonly string[] = ['macos', 'omarchy'] satisfies readonly Profile[];
 
 const isSkill = (directory: string) => fs.statSync(path.join(directory, 'SKILL.md'), { throwIfNoEntry: false })?.isFile() ?? false;
 
 export class Skills {
   constructor(private files: Files, private claudeHome: string, private profile: Profile) {}
 
-  // The collections the skills component installs. shared/skills groups skills into folders
-  // such as animation or personal; a folder without a SKILL.md is a group, and a skill
-  // directly under shared/skills (a fresh adoption) still installs until it moves into one.
-  // Skills that only make sense on one OS, such as iOS simulator tooling, live in <profile>/skills.
-  private collections() {
-    const shared = path.join(this.files.repo, SHARED);
-    const groups = children(shared).filter(entry => !path.basename(entry).startsWith('.')
+  private root() { return path.join(this.files.repo, ROOT); }
+
+  private fleet() { return path.join(this.root(), FLEET); }
+
+  private groups() {
+    return children(this.root()).filter(entry => !path.basename(entry).startsWith('.')
       && fs.statSync(entry, { throwIfNoEntry: false })?.isDirectory() && !isSkill(entry));
-    return [shared, ...groups, path.join(this.files.repo, `${this.profile}/skills`)];
+  }
+
+  private collections() {
+    const elsewhere = [FLEET, ...OS_GROUPS.filter(group => group !== this.profile)];
+    return [this.root(), ...this.groups().filter(group => !elsewhere.includes(path.basename(group)))];
   }
 
   sources() {
-    return [...this.collections(), path.join(this.files.repo, 'fleet/skills')];
+    return [...this.collections(), this.fleet()];
   }
 
   source(name: string) {
     const matches = this.sources().map(root => path.join(root, name)).filter(exists);
     if (matches.length > 1) throw new Error(`ambiguous tracked skill: ${name}`);
-    return matches[0] ?? path.join(this.files.repo, SHARED, name);
+    return matches[0] ?? path.join(this.root(), name);
   }
 
   private agentRoots() {
@@ -49,8 +54,7 @@ export class Skills {
   }
 
   private async collection(source: string, uninstall: boolean) {
-    const groups = this.collections();
-    // Skip loose files, such as a vendored group's LICENSE.
+    const groups = this.groups();
     const entries = children(source).filter(entry => !path.basename(entry).startsWith('.') && !groups.includes(entry)
       && fs.statSync(entry, { throwIfNoEntry: false })?.isDirectory());
     if (!uninstall) for (const entry of entries) this.source(path.basename(entry));
@@ -85,7 +89,7 @@ export class Skills {
   }
 
   async commandCenter(uninstall: boolean) {
-    await this.collection(path.join(this.files.repo, 'fleet/skills'), uninstall);
+    await this.collection(this.fleet(), uninstall);
   }
 
   async remove(requested: string[]) {

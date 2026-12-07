@@ -7,7 +7,7 @@ from harness import CliTestCase
 
 class CliTests(CliTestCase):
     def test_install_records_a_receipt_that_distinguishes_partial_runs(self):
-        self.write('shared/agents/global/AGENTS.md', 'instructions')
+        self.write('agents/instructions/global.md', 'instructions')
         head = self.commit()
         receipt = self.home / '.local/state/donnes-configs/receipt.json'
         self.cli('--only', 'agents', '--dry-run')
@@ -25,7 +25,7 @@ class CliTests(CliTestCase):
         # A differing local copy is kept unattended, so the run is not complete.
         (self.home / '.codex/AGENTS.md').unlink()
         self.write('.codex/AGENTS.md', 'local edit', home=True)
-        self.write('shared/agents/global/AGENTS.md', 'changed instructions')
+        self.write('agents/instructions/global.md', 'changed instructions')
         self.cli('--only', 'agents')
         data = json.loads(receipt.read_text())
         self.assertEqual(data['lastRun']['outcome'], 'kept-conflicts')
@@ -35,11 +35,11 @@ class CliTests(CliTestCase):
         applied = data['components']['agents']
 
         # A failed component keeps its last successful record.
-        (self.repo / 'macos/agents/CONTEXT.md').unlink()
+        (self.repo / 'agents/instructions/macos.md').unlink()
         self.fails('--only', 'agents,skills')
         data = json.loads(receipt.read_text())
         self.assertEqual({key: data['lastRun'].get(key) for key in ['outcome', 'failed']}, {'outcome': 'failed', 'failed': 'agents'})
-        self.assertIn('CONTEXT.md', data['lastRun']['error'])
+        self.assertIn('agents/instructions/macos.md', data['lastRun']['error'])
         self.assertEqual(data['components']['agents'], applied)
         self.assertNotIn('skills', data['components'])
 
@@ -64,7 +64,7 @@ class CliTests(CliTestCase):
         self.assertEqual({name: data['components'][name] for name in ['shell', 'git']}, applied)
 
     def test_interactive_component_selection_and_cancellation(self):
-        source = self.write('shared/agents/global/AGENTS.md', 'instructions')
+        source = self.write('agents/instructions/global.md', 'instructions')
         self.interactive(['--interactive'], [('Select components to install', '\x03')], code=130)
         self.assertFalse((self.home / '.codex/AGENTS.md').exists())
         # Select all, clear all, then choose agents, the third component.
@@ -73,7 +73,7 @@ class CliTests(CliTestCase):
         self.assertFalse((self.home / '.agents').exists())
 
     def test_piped_bootstrap_can_choose_components(self):
-        source = self.write('shared/agents/global/AGENTS.md', 'instructions')
+        source = self.write('agents/instructions/global.md', 'instructions')
         canonical = self.home / '.donnes/configs'
         canonical.parent.mkdir(parents=True)
         self.repo.rename(canonical)

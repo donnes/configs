@@ -18,10 +18,10 @@ own records and account boundaries; do not infer them from `donnes-pc`.
 ## Desired baseline
 
 - Each box has a local configs checkout and its own credentials and runtime state.
-- `agents` composes shared preferences with `macos/agents/CONTEXT.md` on macOS,
-  or `linux/agents/CONTEXT.md` on Omarchy. Both Codex and Claude receive that text.
+- `agents` composes shared preferences with `agents/instructions/macos.md` on macOS,
+  or `agents/instructions/omarchy.md` on Omarchy. Both Codex and Claude receive that text.
 - `skills` installs shared workflows. Only the command center opts into the
-  separate skills under `fleet/skills/`.
+  separate skills under `agents/skills/fleet/`.
 - An instructions/skills refresh selects only those components. Packages,
   editor configuration, shells, tmux, Git, and session services are selected
   explicitly when provisioning needs them.

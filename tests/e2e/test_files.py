@@ -10,10 +10,10 @@ from harness import CliTestCase
 
 class FilesTests(CliTestCase):
     def test_install_and_uninstall_preserve_foreign_files(self):
-        source = self.write('shared/agents/global/AGENTS.md', 'instructions')
+        source = self.write('agents/instructions/global.md', 'instructions')
         custom = self.home / '.codex-purpose'
         self.env['CODEX_HOME'] = str(custom)
-        skill = self.write('shared/skills/example/SKILL.md', 'example').parent
+        skill = self.write('agents/skills/example/SKILL.md', 'example').parent
         foreign = self.write('.agents/skills/foreign/SKILL.md', 'foreign', home=True)
         self.cli('--only', 'agents,skills', '--dry-run')
         self.assertFalse((custom / 'AGENTS.md').exists())
@@ -30,7 +30,7 @@ class FilesTests(CliTestCase):
         self.assertEqual((skill / 'SKILL.md').read_text(), 'example')
 
     def test_unattended_install_keeps_conflicts_through_linked_skills(self):
-        source = self.write('shared/skills/example/SKILL.md', 'repository')
+        source = self.write('agents/skills/example/SKILL.md', 'repository')
         local = self.write('.agents/skills/example/SKILL.md', 'local', home=True)
         link = self.home / '.claude/skills/example'
         link.parent.mkdir(parents=True)
@@ -190,7 +190,7 @@ class FilesTests(CliTestCase):
         self.cli('adopt', str(local), '--dry-run')
         self.assertFalse(local.is_symlink())
         self.cli('adopt', str(local))
-        tracked = self.repo / 'shared/skills/example'
+        tracked = self.repo / 'agents/skills/example'
         self.assertEqual(local.resolve(), tracked)
         self.assertEqual(os.readlink(tracked / 'reference.md'), 'SKILL.md')
         local.unlink()
@@ -212,7 +212,7 @@ class FilesTests(CliTestCase):
         self.assertFalse(source.is_symlink())
         self.assertEqual(source.read_text(), 'repository config')
         self.assertEqual(os.readlink(alias), 'config.toml')
-        skill = self.write('shared/skills/example/SKILL.md', 'repository skill')
+        skill = self.write('agents/skills/example/SKILL.md', 'repository skill')
         (self.home / '.agents').mkdir()
         (self.home / '.agents/skills').symlink_to(skill.parent.parent)
         self.cli('--only', 'skills')
@@ -258,8 +258,8 @@ class FilesTests(CliTestCase):
                     self.assertEqual(original.read_text(), 'original')
 
     def test_agents_compose_matching_context_and_refresh_custom_runtime_homes(self):
-        global_file = self.write('shared/agents/global/AGENTS.md', 'SHARED_CONTEXT')
-        role = self.write('shared/agents/roles/helper.md', 'HELPER_ROLE')
+        global_file = self.write('agents/instructions/global.md', 'SHARED_CONTEXT')
+        role = self.write('agents/roles/helper.md', 'HELPER_ROLE')
         installed_role = self.home / '.claude-work/agents/helper.md'
         default_claude = self.write('.claude/CLAUDE.md', 'default remains local', home=True)
         codex = self.home / '.codex-work/AGENTS.md'
@@ -305,20 +305,20 @@ class FilesTests(CliTestCase):
         self.assertEqual(global_file.read_text(), 'UPDATED_SHARED_CONTEXT')
 
     def test_missing_os_context_fails_before_replacing_existing_instructions(self):
-        global_file = self.write('shared/agents/global/AGENTS.md', 'SHARED_CONTEXT')
-        role = self.write('shared/agents/roles/helper.md', 'HELPER_ROLE')
+        global_file = self.write('agents/instructions/global.md', 'SHARED_CONTEXT')
+        role = self.write('agents/roles/helper.md', 'HELPER_ROLE')
         installed_role = self.home / '.claude-work/agents/helper.md'
         codex = self.home / '.codex/AGENTS.md'
         codex.parent.mkdir()
         codex.symlink_to(global_file)
-        (self.repo / 'macos/agents/CONTEXT.md').unlink()
+        (self.repo / 'agents/instructions/macos.md').unlink()
         result = self.fails('--only', 'agents')
-        self.assertIn('CONTEXT.md', result.stderr)
+        self.assertIn('agents/instructions/macos.md', result.stderr)
         self.assertEqual(codex.resolve(), global_file)
         self.assertFalse((self.home / '.claude').exists())
 
     def test_agents_dry_run_compares_proposed_instructions_without_writing(self):
-        shared = self.write('shared/agents/global/AGENTS.md', 'SHARED_CONTEXT')
+        shared = self.write('agents/instructions/global.md', 'SHARED_CONTEXT')
         self.cli('--only', 'agents')
         local = self.home / '.codex/AGENTS.md'
         original = local.read_text()
@@ -341,7 +341,7 @@ class FilesTests(CliTestCase):
         self.assertEqual(local.read_text(), original)
 
     def test_generated_instructions_do_not_offer_update_repository_from_local(self):
-        shared = self.write('shared/agents/global/AGENTS.md', 'SHARED_CONTEXT')
+        shared = self.write('agents/instructions/global.md', 'SHARED_CONTEXT')
         local = self.write('.codex/AGENTS.md', 'local override', home=True)
         output = self.interactive(['--only', 'agents'], [('Resolve ~/.codex/AGENTS.md', '\x03')], code=130)
         self.assertNotIn('Update repository from local copy', output)
@@ -349,7 +349,7 @@ class FilesTests(CliTestCase):
         self.assertEqual(shared.read_text(), 'SHARED_CONTEXT')
 
     def test_conflict_choices_and_same_second_default(self):
-        source = self.write('shared/skills/example/SKILL.md', 'repository')
+        source = self.write('agents/skills/example/SKILL.md', 'repository')
         local = self.write('.agents/skills/example/SKILL.md', 'local', home=True)
         for choice, reply in [('keep', '\r'), ('replace', '\x1b[B\r'), ('update', '\x1b[B\x1b[B\r')]:
             with self.subTest(choice=choice):

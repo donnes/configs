@@ -219,7 +219,7 @@ export class Installer {
   // Installs only what is missing; upgrades stay explicit (README, Packages and upgrades).
   private packages() {
     if (this.profile === 'omarchy') {
-      const wanted = listed(this.source('packages/omarchy.txt'));
+      const wanted = listed(this.source('omarchy/packages.txt'));
       const missing = missingPacman(wanted);
       if (!missing.length) this.files.log('skip', `${wanted.length} listed packages already installed`);
       else {
@@ -233,7 +233,7 @@ export class Installer {
 
   private ghExtensions() {
     const installed = ghExtensions();
-    for (const repo of listed(this.source('packages/gh-extensions.txt'))) {
+    for (const repo of listed(this.source('shared/gh-extensions.txt'))) {
       if (installed.has(repo)) { this.files.log('skip', `gh extension ${repo} already installed`); continue; }
       this.files.log('package', `gh extension install ${repo}`);
       if (!this.files.dryRun) run('gh', ['extension', 'install', repo]);
@@ -255,8 +255,8 @@ export class Installer {
         if (!brew) throw new Error('Homebrew installed but brew was not found');
       }
     }
-    for (const [list, kind] of [['macos.txt', '--formula'], ['macos-casks.txt', '--cask']] as const) {
-      const wanted = listed(this.source(`packages/${list}`));
+    for (const [list, kind] of [['packages.txt', '--formula'], ['casks.txt', '--cask']] as const) {
+      const wanted = listed(this.source(`macos/${list}`));
       // A fresh Homebrew has nothing installed yet; a preview cannot query it.
       const missing = executable ? missingHomebrew(brew, kind, wanted) : wanted;
       if (!missing.length) { this.files.log('skip', `${wanted.length} listed Homebrew ${kind === '--cask' ? 'casks' : 'formulae'} already installed`); continue; }
@@ -485,7 +485,7 @@ export class Installer {
     if (!exists(source)) throw new Error(`${source} does not exist`);
     if (this.files.target(source)) throw new Error(`${source} is already a symlink${update ? '; edits already write through to its target' : ''}`);
     const mapping = [
-      ['.agents/skills', 'shared/skills'], ['.config/nvim', 'shared/nvim'], ['.config/atuin', 'shared/atuin'],
+      ['.agents/skills', 'agents/skills'], ['.config/nvim', 'shared/nvim'], ['.config/atuin', 'shared/atuin'],
       [this.profile === 'macos' ? 'Library/Application Support/com.mitchellh.ghostty' : '.config/ghostty', 'shared/ghostty'],
       ['.config/yazi', 'shared/yazi'], ['.ssh', 'shared/ssh'], ['.local/bin', `${this.profile}/bin`],
       ...(this.profile === 'omarchy' ? [['.config/hypr', 'omarchy/hypr']] : []),
@@ -495,7 +495,7 @@ export class Installer {
     if (source === this.destination(localRoot)) throw new Error(`${update ? 'update' : 'adopt'} a file or child directory, not the managed root itself`);
     const relative = path.relative(this.destination(localRoot), source);
     const [skillName, ...skillPath] = relative.split(path.sep);
-    const target = repoRoot === 'shared/skills' && skillName
+    const target = repoRoot === 'agents/skills' && skillName
       ? path.join(this.skills.source(skillName), ...skillPath)
       : update && source === this.destination('.config/nvim/lazy-lock.json')
       ? this.source(`${this.profile}/nvim/lazy-lock.json`)

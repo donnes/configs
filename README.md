@@ -107,7 +107,7 @@ that no longer match anything. Keep it to this machine's own intent;
 ## Safety
 
 - Files are linked individually with absolute symlinks; live state and foreign files remain untouched.
-- Skills are the exception: each `shared/skills/<group>/<name>` (such as `animation`, `engineering` or `personal`) and the machine's own `macos/skills/<name>` or `omarchy/skills/<name>` is linked as one directory, because Codex ignores a symlinked `SKILL.md` but follows a symlinked skill directory. Skills are linked into both `~/.agents/skills` (Codex and others) and `~/.claude/skills` (Claude Code, which does not read `~/.agents`). Untracked skills in either directory remain untouched.
+- Skills are the exception: each `agents/skills/<group>/<name>` is linked as one directory, because Codex ignores a symlinked `SKILL.md` but follows a symlinked skill directory. Skills are linked into both `~/.agents/skills` (Codex and others) and `~/.claude/skills` (Claude Code, which does not read `~/.agents`). Untracked skills in either directory remain untouched.
 - Nothing is backed up. A link that already resolves to the repo copy (such as `~/.claude/skills/x -> ../../.agents/skills/x`) or a local copy with identical content is relinked. A local file, directory, or skill whose content differs prompts to keep it, replace it with the repo version, update the repo from it, or show the diff; the default is whichever side was modified most recently. Without a terminal, differing copies are kept and reported. Untracked files inside managed directories such as `~/.config/nvim` stay in place.
 - The installer never mirror-deletes and never writes below `/usr/share/omarchy`.
 - Generated instructions offer keep, replace, and diff; edit their source documents instead of updating the generated copy from a local file.
@@ -118,32 +118,34 @@ Always inspect `./cli --dry-run` first.
 
 ## Layout
 
-- `shared/`: agent, editor, Neovim, Atuin, and tool overlays
+- `agents/`: everything agents read. `instructions/` holds `global.md` and one file per OS, `roles/` the subagent definitions, and `skills/` every skill as `<group>/<name>`
+- `shared/`: editor, Neovim, Atuin, and tool overlays, plus `gh-extensions.txt`, the gh extensions both machines install with the `gh-extensions` component
 - `omarchy/`: bash/tmux deltas, vendored Omarchy Neovim keepers, `omarchy/bin` scripts linked into `~/.local/bin`, Helium's WebGPU flags (`helium-browser-flags.conf`), Hyprland keybindings (`hypr/bindings.lua`, linked by `shell`), and the Europa theme. Europa lives in [donnes/omarchy-europa-theme](https://github.com/donnes/omarchy-europa-theme): `shell` clones it to `~/.donnes/omarchy-europa-theme` when missing, links it as `~/.config/omarchy/themes/europa` and each of its `variants/` as `europa-<accent>` (Omarchy ignores `hyprland.lua` in a theme `omarchy-theme-install` cloned, but loads it through a link), and gives each variant a copy of its wallpapers. Edit the theme in that checkout, and repeat a change in the variants when it applies to them
 - `macos/`: full zsh, git, and tmux configuration, plus `macos/bin` scripts linked into `~/.local/bin`
 - `macos/tinycast/`: Raycast-style script commands linked into `~/Scripts/Tinycast`; import that folder once from Tinycast's custom commands settings
 - `shared/git/ignore`: the global gitignore on both machines, linked to `~/.config/git/ignore`; only macOS also gets `macos/gitconfig`
 - `macos/gradle.properties`, `omarchy/gradle.properties`: linked to `~/.gradle/gradle.properties`, so local Android builds target the machine's emulator ABI and share Gradle's build cache
 - `shared/t3code/themes/`: T3 Code's published themes, linked as the directory `~/.t3/userdata/themes` because T3 Code ignores a symlinked theme file or background image. A theme's background image sits beside it with the same name, such as `harbor.jpg`. Pick a theme once per machine in T3 Code's settings or with `t3 theme set <id>`
-- `packages/`: platform package lists, plus `gh-extensions.txt`, the gh extensions both machines install with the `gh-extensions` component
+- `macos/packages.txt`, `macos/casks.txt`, `omarchy/packages.txt`: each machine's system packages
 - `shared/mise/`: shared mise tools and settings; `macos/mise/`: macOS-only agent CLIs; `omarchy/mise/`: the prune timer
 - `scripts/`: TypeScript CLI entry point and filesystem, installation, health, receipt, prompt, and skill modules
-- `shared/skills/`: skills for both machines, in group folders: `animation`, `design`, `engineering`, `personal`, and `pstack` (the skills we kept from [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), adapted for T3 Code). A folder with a `SKILL.md` directly under `shared/skills` installs as a skill too; `adopt` lands new skills there
-- `macos/skills/`, `omarchy/skills/`: skills installed only on that OS
-- `fleet/skills/`: command-center workflows, installed only when selected
+- `agents/skills/`: skills in group folders. `animation`, `design`, `engineering`, `personal`, and `pstack` (the skills we kept from [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), adapted for T3 Code) install on both machines. The `macos` and `omarchy` groups install only on that OS, and `fleet` holds command-center workflows, installed only when `command-center` is selected. A folder with a `SKILL.md` directly under `agents/skills` installs as a skill too; `adopt` lands new skills there
 - `COMPUTERS.md`: portable machine roles and desired setup; private connections live in ignored `COMPUTERS.local.md`
 
 Run `npm run check` for TypeScript checking and `npm test` for the end-to-end tests in `tests/e2e/`, which run `./cli` against a sandbox home; see AGENTS.md.
 
 Ghostty, Yazi, and SSH are tracked but excluded from the default run. Atuin's config is tracked; its history, encryption key, and sessions stay local.
 
-The `agents` component composes `shared/agents/global/AGENTS.md` with
-`macos/agents/CONTEXT.md` on macOS or `linux/agents/CONTEXT.md` on Omarchy.
+The `agents` component composes `agents/instructions/global.md` with
+`agents/instructions/macos.md` on macOS or `agents/instructions/omarchy.md` on Omarchy.
 It generates an ignored `.generated/agents/<profile>/AGENTS.md` and links it to
 Codex's `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md`) and Claude Code's
 `~/.claude/CLAUDE.md` (or `$CLAUDE_CONFIG_DIR/CLAUDE.md`). Rerun
 `./cli --only agents` after editing either source, then start fresh sessions.
-Do not edit the generated file. See [agent setup](shared/agents/README.md).
+Do not edit the generated file. Codex's global `AGENTS.override.md` takes
+precedence over `AGENTS.md`; check it if the instructions appear to be ignored.
+The component also links each `agents/roles/<name>.md` into Claude Code's
+`agents` directory; only Claude Code reads them.
 Other Claude and Codex settings, credentials, and runtime state stay local.
 
 ## Machine setup
@@ -170,7 +172,7 @@ environment variables. Codex shares the user-level `.agents/skills` collection;
 Claude uses `<selected config directory>/skills`. No auth files are copied.
 Existing default profiles remain untouched when a different home is selected.
 
-Use [provision-box](fleet/skills/provision-box/SKILL.md) when asked to provision
+Use [provision-box](agents/skills/fleet/provision-box/SKILL.md) when asked to provision
 or refresh a named box. It discovers the target, selects an agreed published
 revision, previews explicit components, applies the requested scope, and verifies
 the result from the target's receipt and `./cli health --json`. This CLI manages a local machine; the skill runs it on a remote
@@ -231,7 +233,7 @@ Without names, the command opens a Clack multiselect of tracked skills
 and asks for confirmation before deletion. Selecting nothing or pressing Ctrl-C cancels. With
 `--dry-run`, it previews the selected removals without deleting anything.
 
-`remove-skill` handles every `shared/skills` group, the machine's OS skills and `fleet/skills`. It deletes the tracked skill directories and removes agent symlinks that
+`remove-skill` handles every `agents/skills` group this machine can install, plus `fleet`. It deletes the tracked skill directories and removes agent symlinks that
 point to them.
 Unmanaged copies in `~/.agents/skills` or `~/.claude/skills` must be synced first.
 Names are checked before deletion begins.
@@ -250,7 +252,7 @@ The macOS gitconfig is never installed on Omarchy.
 ## Packages and upgrades
 
 `packages` installs what is missing from the platform lists;
-`gh-extensions` installs what is missing from `packages/gh-extensions.txt`.
+`gh-extensions` installs what is missing from `shared/gh-extensions.txt`.
 Neither asks to upgrade a listed package that is already installed, so an
 unattended run with everything present changes nothing. Installing a missing
 package can still upgrade what it depends on: Homebrew upgrades outdated
@@ -322,7 +324,7 @@ The fragment's `rust` installs through rustup into `~/.rustup` and `~/.cargo`,
 so its executables resolve from `~/.cargo/bin`. ktlint and detekt need a JVM,
 which stays outside mise so it can't change `JAVA_HOME` for Android builds:
 Zulu 17 on macOS and the latest OpenJDK (`jdk-openjdk` from
-`packages/omarchy.txt`) on Omarchy. Android builds on Omarchy use
+`omarchy/packages.txt`) on Omarchy. Android builds on Omarchy use
 `jdk17-openjdk` through `JAVA_HOME` instead (Omarchy apps above).
 
 On Omarchy it also links `omarchy/mise/conf.d/donnes-omarchy.toml`, whose
@@ -413,7 +415,7 @@ lets REA preserve unrelated configuration and create its own backups. Restart
 both clients after installation to discover the MCP tools and skills.
 
 REA owns regular skill directories in `~/.agents/skills` and `~/.claude/skills`;
-its updater rejects symlinks, so do not adopt these into `shared/skills`.
+its updater rejects symlinks, so do not adopt these into `agents/skills`.
 `CODEX_HOME` and `CLAUDE_CONFIG_DIR` select alternate profiles when set.
 No global package or analysis engine is installed. Engines such as Ghidra need
 separate setup for tasks that require them. Use the scoped doctor above for

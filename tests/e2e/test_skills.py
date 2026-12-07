@@ -10,10 +10,10 @@ class SkillCollectionTests(CliTestCase):
         alias = self.home.parent / 'home-alias'
         alias.symlink_to(self.home)
         self.env['HOME'] = str(alias)
-        (self.repo / 'shared/skills').mkdir(parents=True, exist_ok=True)
+        (self.repo / 'agents/skills').mkdir(parents=True, exist_ok=True)
         agent = self.home / '.agents/skills/gone'
         agent.parent.mkdir(parents=True)
-        agent.symlink_to(self.repo / 'shared/skills/gone')
+        agent.symlink_to(self.repo / 'agents/skills/gone')
         claude = self.home / '.claude/skills/gone'
         claude.parent.mkdir(parents=True)
         claude.symlink_to(alias / '.agents/skills/gone')
@@ -25,8 +25,8 @@ class SkillCollectionTests(CliTestCase):
         self.assertTrue(foreign.is_symlink())
 
     def test_command_center_skills_are_opt_in_and_removable(self):
-        managed = self.write('fleet/skills/provision-box/SKILL.md', 'provision').parent
-        self.write('shared/skills/example/SKILL.md', 'shared')
+        managed = self.write('agents/skills/fleet/provision-box/SKILL.md', 'provision').parent
+        self.write('agents/skills/example/SKILL.md', 'shared')
         custom = self.home / '.claude-work'
         self.env['CLAUDE_CONFIG_DIR'] = str(custom)
         agent = self.home / '.agents/skills/provision-box'
@@ -44,7 +44,7 @@ class SkillCollectionTests(CliTestCase):
         self.assertEqual(agent.resolve(), managed)
         self.assertEqual(claude.resolve(), managed)
         foreign = self.write('.agents/skills/foreign-manager/SKILL.md', 'foreign', home=True)
-        self.write('fleet/skills/foreign-manager/SKILL.md', 'repository')
+        self.write('agents/skills/fleet/foreign-manager/SKILL.md', 'repository')
         self.cli('uninstall', '--only', 'command-center')
         self.assertFalse(agent.is_symlink())
         self.assertFalse(claude.is_symlink())
@@ -57,10 +57,10 @@ class SkillCollectionTests(CliTestCase):
         self.assertFalse(claude.is_symlink())
 
     def test_grouped_skills_install_alongside_ungrouped_ones(self):
-        personal = self.write('shared/skills/personal/mine/SKILL.md', 'mine').parent
-        grouped = self.write('shared/skills/design/sketch/SKILL.md', 'sketch').parent
-        self.write('shared/skills/design/LICENSE', 'license')
-        self.write('shared/skills/example/SKILL.md', 'shared')
+        personal = self.write('agents/skills/personal/mine/SKILL.md', 'mine').parent
+        grouped = self.write('agents/skills/design/sketch/SKILL.md', 'sketch').parent
+        self.write('agents/skills/design/LICENSE', 'license')
+        self.write('agents/skills/example/SKILL.md', 'shared')
         self.cli('--only', 'skills')
         for root in ['.agents/skills', '.claude/skills']:
             with self.subTest(root=root):
@@ -69,17 +69,17 @@ class SkillCollectionTests(CliTestCase):
                 self.assertEqual((self.home / root / 'example/SKILL.md').read_text(), 'shared')
                 for loose in ['personal', 'design', 'LICENSE']:
                     self.assertFalse((self.home / root / loose).exists())
-        self.write('shared/skills/design/mine/SKILL.md', 'duplicate')
+        self.write('agents/skills/design/mine/SKILL.md', 'duplicate')
         self.assertIn('ambiguous tracked skill: mine', self.fails('--only', 'skills').stderr)
-        shutil.rmtree(self.repo / 'shared/skills/design/mine')
+        shutil.rmtree(self.repo / 'agents/skills/design/mine')
         self.cli('remove-skill', 'mine')
         self.assertFalse(personal.exists())
         self.assertFalse((self.home / '.agents/skills/mine').is_symlink())
         self.assertFalse((self.home / '.claude/skills/mine').is_symlink())
 
     def test_os_skills_install_only_on_their_os(self):
-        mac = self.write('macos/skills/simulator/SKILL.md', 'mac').parent
-        self.write('omarchy/skills/hyprland/SKILL.md', 'omarchy')
+        mac = self.write('agents/skills/macos/simulator/SKILL.md', 'mac').parent
+        self.write('agents/skills/omarchy/hyprland/SKILL.md', 'omarchy')
         self.cli('--only', 'skills')
         for root in ['.agents/skills', '.claude/skills']:
             with self.subTest(root=root):
@@ -89,8 +89,8 @@ class SkillCollectionTests(CliTestCase):
         self.assertFalse((self.home / '.claude/skills/simulator').is_symlink())
 
     def test_skill_collection_install_rejects_duplicate_names_before_linking(self):
-        self.write('shared/skills/example/SKILL.md', 'shared')
-        self.write('fleet/skills/example/SKILL.md', 'manager')
+        self.write('agents/skills/example/SKILL.md', 'shared')
+        self.write('agents/skills/fleet/example/SKILL.md', 'manager')
         for components in ['skills', 'command-center']:
             with self.subTest(components=components):
                 result = self.fails('--only', components)
@@ -99,8 +99,8 @@ class SkillCollectionTests(CliTestCase):
                 self.assertFalse((self.home / '.claude').exists())
 
     def test_detached_skill_updates_its_original_collection(self):
-        for collection, name in [('fleet/skills', 'provision-box'), ('shared/skills/personal', 'mine'),
-                                 ('macos/skills', 'simulator')]:
+        for collection, name in [('agents/skills/fleet', 'provision-box'), ('agents/skills/personal', 'mine'),
+                                 ('agents/skills/macos', 'simulator')]:
             with self.subTest(collection=collection):
                 tracked = self.write(f'{collection}/{name}/SKILL.md', 'initial').parent
                 local = self.write(f'.agents/skills/{name}/SKILL.md', 'updated', home=True).parent
@@ -109,10 +109,10 @@ class SkillCollectionTests(CliTestCase):
                 self.cli('update', str(local))
                 self.assertEqual((tracked / 'SKILL.md').read_text(), 'updated')
                 self.assertEqual(local.resolve(), tracked)
-                self.assertFalse((self.repo / f'shared/skills/{name}').exists())
+                self.assertFalse((self.repo / f'agents/skills/{name}').exists())
 
     def test_install_and_uninstall_remove_only_the_old_lockfile_link(self):
-        (self.repo / 'shared/skills').mkdir(parents=True, exist_ok=True)
+        (self.repo / 'agents/skills').mkdir(parents=True, exist_ok=True)
         local = self.home / '.agents/.skill-lock.json'
         local.parent.mkdir(parents=True)
         local.symlink_to(self.repo / 'shared/skills.lock.json')
@@ -129,7 +129,7 @@ class SkillCollectionTests(CliTestCase):
 class RemoveSkillTests(CliTestCase):
     def setUp(self):
         super().setUp()
-        self.skill = self.write('shared/skills/example/SKILL.md', 'example').parent
+        self.skill = self.write('agents/skills/example/SKILL.md', 'example').parent
         self.agent = self.home / '.agents/skills/example'
         self.agent.parent.mkdir(parents=True)
         self.agent.symlink_to(self.skill, target_is_directory=True)
@@ -166,7 +166,7 @@ class RemoveSkillTests(CliTestCase):
         self.assertEqual((self.claude / 'SKILL.md').read_text(), 'foreign')
 
     def test_interactive_selection_and_confirmation(self):
-        grouped = self.write('shared/skills/personal/mine/SKILL.md', 'mine').parent
+        grouped = self.write('agents/skills/personal/mine/SKILL.md', 'mine').parent
         self.interactive(['remove-skill'], [
             ('Select tracked skills to remove', ' \x1b[B \r'),
             ('from the repository and agents?', 'y'),

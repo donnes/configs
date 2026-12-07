@@ -245,7 +245,7 @@ export class Health {
       return;
     }
     if (this.role === 'command-center') return;
-    const fleet = path.join(this.repo, 'fleet/skills');
+    const fleet = path.join(this.repo, 'agents/skills/fleet');
     const roots = [path.join(this.home, '.agents/skills'), ...homes.map(homes => path.join(homes.claude, 'skills'))];
     const installed = [...new Set(roots.flatMap(root => children(fleet).map(skill => path.join(root, path.basename(skill)))
       .filter(link => realPath(link) === realPath(path.join(fleet, path.basename(link))))))];
@@ -255,7 +255,7 @@ export class Health {
 
   private packages() {
     this.section('Packages');
-    const extensions = listed(path.join(this.repo, 'packages/gh-extensions.txt'));
+    const extensions = listed(path.join(this.repo, 'shared/gh-extensions.txt'));
     try {
       const installed = ghExtensions();
       const absent = extensions.filter(repo => !installed.has(repo));
@@ -266,7 +266,7 @@ export class Health {
     }
     if (this.profile === 'omarchy') {
       try {
-        const wanted = listed(path.join(this.repo, 'packages/omarchy.txt'));
+        const wanted = listed(path.join(this.repo, 'omarchy/packages.txt'));
         const missing = missingPacman(wanted);
         if (missing.length) this.report('fail', `missing packages: ${missing.join(' ')}; run ./cli --only packages`);
         else this.report('ok', `${wanted.length} listed packages installed`);
@@ -291,9 +291,9 @@ export class Health {
     }
     const brew = ['brew', '/opt/homebrew/bin/brew', '/usr/local/bin/brew'].find(command => capture(command, ['--prefix']).ok);
     if (!brew) { this.report('fail', 'Homebrew is not installed; run ./cli --only packages'); return; }
-    for (const [list, flag, kind] of [['macos.txt', '--formula', 'formulae'], ['macos-casks.txt', '--cask', 'casks']] as const) {
+    for (const [list, flag, kind] of [['packages.txt', '--formula', 'formulae'], ['casks.txt', '--cask', 'casks']] as const) {
       try {
-        const wanted = listed(path.join(this.repo, 'packages', list));
+        const wanted = listed(path.join(this.repo, 'macos', list));
         const missing = missingHomebrew(brew, flag, wanted);
         if (missing.length) this.report('fail', `missing Homebrew ${kind}: ${missing.join(' ')}; run ./cli --only packages`);
         // brew list reads Homebrew's own records, which still list a cask whose

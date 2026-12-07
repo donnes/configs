@@ -27,9 +27,9 @@ class PlatformTests(CliTestCase):
                 self.boundary(npx={'calls': []})
 
     def test_packages_install_only_what_is_missing(self):
-        self.write('packages/macos.txt', 'formula-one\nformula-two\n')
-        self.write('packages/macos-casks.txt', 'app-one\nowner/tap/app-two\n')
-        self.write('packages/gh-extensions.txt', 'owner/one\nowner/two\n')
+        self.write('macos/packages.txt', 'formula-one\nformula-two\n')
+        self.write('macos/casks.txt', 'app-one\nowner/tap/app-two\n')
+        self.write('shared/gh-extensions.txt', 'owner/one\nowner/two\n')
         self.boundary(brew={'formulae': ['formula-two'], 'casks': ['app-one']}, gh={'extensions': ['owner/two']})
         before = self.state
         self.cli('--only', 'packages,gh-extensions', '--dry-run')
@@ -45,7 +45,7 @@ class PlatformTests(CliTestCase):
 
         # yay prompts, so a missing package needs a terminal; gh extensions stay installable.
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
-        self.write('packages/omarchy.txt', 'package-one\npackage-two\n')
+        self.write('omarchy/packages.txt', 'package-one\npackage-two\n')
         self.boundary(pacman={'installed': ['package-one']}, gh={'extensions': ['owner/two']})
         result = self.fails('--only', 'packages')
         self.assertIn('missing packages: package-two', result.stderr)

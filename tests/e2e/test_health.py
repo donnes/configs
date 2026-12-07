@@ -24,10 +24,10 @@ class HealthTests(CliTestCase):
         startup(startup_extra)
         # mise's rust puts rustup's proxies in ~/.cargo/bin, not in its shims.
         self.write('.cargo/bin/rustfmt', '#!/bin/sh\n', home=True).chmod(0o755)
-        self.write('shared/agents/global/AGENTS.md', 'instructions')
-        self.write('packages/macos.txt', 'git\nmise\n')
-        self.write('packages/macos-casks.txt', 'abue-ammar/tinycast/tinycast\n')
-        self.write('packages/gh-extensions.txt', 'github/gh-stack\n')
+        self.write('agents/instructions/global.md', 'instructions')
+        self.write('macos/packages.txt', 'git\nmise\n')
+        self.write('macos/casks.txt', 'abue-ammar/tinycast/tinycast\n')
+        self.write('shared/gh-extensions.txt', 'github/gh-stack\n')
         app = self.sandbox / 'Applications/Tinycast.app'
         app.mkdir(parents=True, exist_ok=True)
         self.boundary(brew={'formulae': ['git', 'mise'], 'casks': ['tinycast'], 'targets': {'tinycast': [str(app)]}},
@@ -112,7 +112,7 @@ class HealthTests(CliTestCase):
         self.assertEqual([check['status'] for check in report['checks'] if check['section'] == 'mise'], ['fail'])
 
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
-        self.write('packages/omarchy.txt', 'atuin\n')
+        self.write('omarchy/packages.txt', 'atuin\n')
         self.boundary(pacman={'installed': ['atuin', 'steam']},
                       systemd={'active': ['mise-prune.timer'], 'results': {'mise-prune.service': {
                           'Result': 'exit-code', 'ExecMainStatus': '1', 'ExecMainExitTimestamp': '@1700000000'}}})
@@ -128,7 +128,7 @@ class HealthTests(CliTestCase):
                           and check['status'] == 'ok' and 'packages installed' in check['message']])
 
     def test_health_checks_recorded_homes_role_and_strict_exceptions(self):
-        self.write('fleet/skills/provision-box/SKILL.md', 'provision')
+        self.write('agents/skills/fleet/provision-box/SKILL.md', 'provision')
         self.healthy_macos()
         report = self.health(0)
         self.check(report, 'ok', 'Apply receipt', 'completed')
@@ -169,7 +169,7 @@ class HealthTests(CliTestCase):
                          {id: 'kept on purpose' for id in warned})
 
         # The last run's failure stays visible after the failing component.
-        (self.repo / 'macos/agents/CONTEXT.md').unlink()
+        (self.repo / 'agents/instructions/macos.md').unlink()
         self.fails('--only', 'agents')
         self.check(self.health(1), 'warn', 'Apply receipt', 'failed in agents')
 

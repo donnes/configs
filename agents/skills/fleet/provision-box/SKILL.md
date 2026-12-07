@@ -11,7 +11,7 @@ metadata:
 
 Use the configs checkout that owns this skill. Resolve the installed skill
 directory through its symlink; `COMPUTERS.md`, `COMPUTERS.local.md`, and `cli`
-are three directories above that physical directory. Read both inventories
+are four directories above that physical directory. Read both inventories
 and the target's existing record. Run from the command-center machine, even
 when the target is another computer.
 
