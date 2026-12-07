@@ -3,12 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { parseArgs } from 'node:util';
 import * as p from '@clack/prompts';
-import { Files } from './lib/files.ts';
-import { Health } from './lib/health.ts';
-import { available, components, detectProfile, Installer, type Component } from './lib/install.ts';
-import { miseCurrent } from './lib/mise.ts';
-import { checkoutState, nextReceipt, readReceipt, receiptPath, writeReceipt, type Run } from './lib/state.ts';
-import { answer, Cancelled, canPrompt } from './lib/prompts.ts';
+import { Files } from './files.ts';
+import { Health } from './health.ts';
+import { available, components, detectProfile, Installer, type Component } from './install.ts';
+import { miseCurrent } from './mise.ts';
+import { checkoutState, nextReceipt, readReceipt, receiptPath, writeReceipt, type Run } from './state.ts';
+import { answer, Cancelled, canPrompt } from './prompts.ts';
 
 const help = `Usage:
   ./cli --interactive

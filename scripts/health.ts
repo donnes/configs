@@ -355,7 +355,7 @@ export class Health {
     const shell = os.userInfo().shell || (this.profile === 'macos' ? '/bin/zsh' : '/bin/bash');
     this.section(`Shell (${path.basename(shell)})`);
     const unmapped = tools.filter(tool => tool.includes(':') && !executables[tool]);
-    for (const tool of unmapped) this.report('warn', `no executable known for ${tool}; add it to executables in scripts/lib/health.ts`, `path:${tool}`);
+    for (const tool of unmapped) this.report('warn', `no executable known for ${tool}; add it to executables in scripts/health.ts`, `path:${tool}`);
     const names = tools.filter(tool => !unmapped.includes(tool)).map(tool => executables[tool] ?? tool);
     // Vite+'s shims in front of mise either hand off to the next tool on PATH
     // (system-first mode) or run Vite+'s own runtimes; `vp env which` tells which.

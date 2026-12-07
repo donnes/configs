@@ -275,7 +275,7 @@ Android SDK. Each goes through Omarchy's own
 installer where one exists, which also sets up drivers, services, or themes, or
 through Omarchy's package helpers otherwise. An app is installed only while one
 of its packages is missing, because some installers open the app or start a
-Tailscale login. Edit the list in `scripts/lib/install.ts`.
+Tailscale login. Edit the list in `scripts/install.ts`.
 
 T3 Code is the official nightly AppImage at `~/Applications/T3-Code.AppImage`,
 checked against the checksum in its release manifest. The app updates itself
@@ -426,4 +426,4 @@ Routine installs skip REA. Uninstall leaves it intact because REA's upstream
 uninstall affects all registered clients, not only these two. Review
 `npx --yes rea-agents@6.5.0 uninstall --help` before removing it. To update,
 review the new release's setup dry run, change the pinned version here and in
-`scripts/lib/install.ts`, then apply the REA component again.
+`scripts/install.ts`, then apply the REA component again.
