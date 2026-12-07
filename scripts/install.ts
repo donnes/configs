@@ -216,7 +216,6 @@ export class Installer {
     if (!this.files.dryRun) run('npx', [...args, '--yes']);
   }
 
-  // Installs only what is missing; upgrades stay explicit (README, Packages and upgrades).
   private packages() {
     if (this.profile === 'omarchy') {
       const wanted = listed(this.source('omarchy/packages.txt'));

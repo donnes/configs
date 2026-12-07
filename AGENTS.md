@@ -2,8 +2,8 @@
 
 This repo is the source of truth for Donald's machines: the MacBook (macOS,
 command center) and donnes-pc (Omarchy, worker). `./cli` applies it to the
-machine it runs on and detects the OS. Read `README.md` for components and
-details, and `./cli --help` for commands.
+machine it runs on and detects the OS. Read `./cli --help` for commands and
+components, and `scripts/` for what each component does.
 
 ## Changing a machine
 
@@ -17,8 +17,9 @@ details, and `./cli --help` for commands.
   `~/.donnes/configs`, after the change is merged and pulled there.
 - `./cli`'s `packages` and `gh-extensions` steps install only what is missing
   and don't ask to upgrade installed packages, though a new package can pull
-  newer dependencies. Upgrades are separate, explicit commands (README,
-  Packages and upgrades); don't run them as part of an unrelated change.
+  newer dependencies. Upgrades are separate, explicit commands (`brew upgrade`,
+  `yay -Syu`, `mise up`, `gh extension upgrade --all`); don't run them as part
+  of an unrelated change.
 
 ## Where things go
 

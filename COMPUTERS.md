@@ -67,8 +67,7 @@ Each box also keeps two private files of its own that the CLI reads. Its
 health can check them. Its apply receipt records what `./cli` actually applied:
 revision, components, outcome and resolved tool versions. Take the installed
 revision and versions from the receipt and `./cli health --json` rather than
-copying them forward from an older note; see the README's Receipts and machine
-intent.
+copying them forward from an older note.
 
 Unknown or stale fields stay explicit. Verify identity, OS, connectivity, and
 checkout state again before changing a box. An inventory entry is not proof that
