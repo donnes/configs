@@ -201,18 +201,15 @@ class PlatformTests(CliTestCase):
         self.boundary(mise={'settings': {'idiomatic_version_file_enable_tools': ['ruby']}})
         timer = self.write('omarchy/mise/mise-prune.timer', '[Timer]')
         self.write('omarchy/mise/mise-prune.service', '[Service]')
-        omarchy = self.write('omarchy/mise/conf.d/donnes-omarchy.toml', '[settings]\ndisable_tools = ["opencode"]\n')
         for _ in range(2):
             self.cli('--only', 'mise')
             self.assertEqual(self.state['mise']['settings'], {'idiomatic_version_file_enable_tools': ['ruby', 'node']})
-        self.assertEqual((self.home / '.config/mise/conf.d/donnes-omarchy.toml').resolve(), omarchy)
         self.assertEqual((self.home / '.config/systemd/user/mise-prune.timer').resolve(), timer)
         self.assertIn('mise-prune.timer', self.state['systemd']['active'])
-        # Omarchy's agent CLI wrappers run `mise use -g`, which refuses a tool that
-        # two global files declare, so the macOS-only agent CLIs stay off Omarchy.
+        # Omarchy installs its agent CLIs as packages, so the macOS-only ones stay off it.
         self.write('macos/mise/conf.d/donnes-macos.toml', '[tools]\nclaude = "latest"\n')
         self.cli('--only', 'mise')
-        self.assertEqual(sorted(path.name for path in (self.home / '.config/mise/conf.d').iterdir()), ['donnes-omarchy.toml', 'donnes.toml'])
+        self.assertEqual(sorted(path.name for path in (self.home / '.config/mise/conf.d').iterdir()), ['donnes.toml'])
 
 
 if __name__ == '__main__':

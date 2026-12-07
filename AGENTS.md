@@ -24,9 +24,9 @@ components, and `scripts/` for what each component does.
 ## Where things go
 
 - Language runtimes and CLIs: `shared/mise/conf.d/donnes.toml`, used on both
-  machines. Agent CLIs that Omarchy installs itself (claude, codex,
-  antigravity-cli, grok, muse) go in `macos/mise/conf.d/donnes-macos.toml`
-  instead; Omarchy's wrappers fail when the shared file declares them too. System packages: `macos/packages.txt`, `macos/casks.txt`
+  machines. Agent CLIs that Omarchy installs itself as packages (claude,
+  codex, antigravity-cli, grok, muse) go in
+  `macos/mise/conf.d/donnes-macos.toml` instead. System packages: `macos/packages.txt`, `macos/casks.txt`
   and `omarchy/packages.txt`. gh extensions: `shared/gh-extensions.txt`, shared
   by both machines and installed by the `gh-extensions` component.
 - Only list tools Donald runs directly. Dependencies other tools need stay with

@@ -1,7 +1,6 @@
 # macOS-only mise tools, linked to ~/.config/mise/conf.d/donnes-macos.toml.
-# Omarchy installs these agent CLIs into its own config.toml, and their
-# ~/.local/bin wrappers run `mise use -g <tool>`, which refuses a tool that two
-# global config files declare. So they can't be in the shared fragment.
+# Omarchy installs these agent CLIs as packages, so they stay out of the shared
+# fragment.
 
 [tools]
 # Replace the standalone and Python-installed copies on this Mac.
@@ -12,7 +11,6 @@ codex = "latest"
 antigravity-cli = "latest"
 # Grok Build. The registry entry downloads the same native binary as
 # x.ai/cli/install.sh, without that script's shell-profile and PATH edits.
-# Omarchy installs it as npm:@xai-official/grok.
 grok = "latest"
 muse = "latest"
 "gem:cocoapods" = "latest"

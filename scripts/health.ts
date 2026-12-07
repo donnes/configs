@@ -30,9 +30,7 @@ const executables: Record<string, string> = {
   'aws-cli': 'aws', 'npm:cf': 'cf', 'github:voidzero-dev/vite-plus': 'vp', rust: 'rustfmt',
   'github:realm/SwiftLint': 'swiftlint', 'aqua:ktlint/ktlint': 'ktlint', 'github:detekt/detekt': 'detekt',
   'github:trycua/cua': 'cua-driver', 'npm:agent-browser': 'agent-browser',
-  'http:proton-drive': 'proton-drive', 'gem:cocoapods': 'pod',
-  // Agent CLIs from Omarchy's /etc/mise/conf.d/omarchy-tools.toml.
-  'antigravity-cli': 'agy', 'hey-cli': 'hey',
+  'http:proton-drive': 'proton-drive', 'gem:cocoapods': 'pod', 'antigravity-cli': 'agy',
 };
 const hour = 3_600_000;
 // Jobs with their expected interval, for spotting ones that stopped running.
@@ -42,12 +40,6 @@ const systemdJobs = [['mise-prune', 'mise', 50 * hour]] as const;
 function capture(command: string, args: string[], options: SpawnSyncOptions = {}) {
   const result = spawnSync(command, args, { ...options, encoding: 'utf8' });
   return { ok: !result.error && result.status === 0, stdout: String(result.stdout ?? ''), stderr: String(result.stderr ?? '') };
-}
-
-// Omarchy installs ~/.local/bin wrappers that run its agent CLIs through `mise x`.
-function delegatesToMise(file: string) {
-  const stat = fs.statSync(file, { throwIfNoEntry: false });
-  return stat !== undefined && stat.size < 4096 && /^exec mise (x|exec) /m.test(fs.readFileSync(file, 'utf8'));
 }
 
 // The files installed casks put outside the Caskroom, such as apps and binary
@@ -392,7 +384,7 @@ export class Health {
     // mise's rust installs through rustup, whose proxies in ~/.cargo/bin run the
     // toolchain mise selects with RUSTUP_TOOLCHAIN.
     const rustup = path.join(this.home, '.cargo/bin');
-    const isMise = (file: string, name?: string) => within(file, data) || delegatesToMise(file) || (name === 'rustfmt' && within(file, rustup));
+    const isMise = (file: string, name?: string) => within(file, data) || (name === 'rustfmt' && within(file, rustup));
     // machine.json can give Vite+ these runtimes; then only its own installs count.
     const vitePlusOwns = (name: string) => this.machine?.jsRuntimes === 'vite-plus' && vitePlusScopes.includes(name);
     // A runtime owner that contradicts machine.json is a failure, not drift: it is
