@@ -5,7 +5,7 @@
 # mise shim instead picks each project's version when Xcode runs it.
 #
 # Usage: xcode-node-env [--dry-run] [root...]
-# Roots default to ~/Git and T3 worktrees. Only a NODE_BINARY that names an
+# Roots default to ~/Work and T3 worktrees. Only a NODE_BINARY that names an
 # exact mise or Vite+ Node install is repointed at the shim; any other value is
 # a deliberate choice and stays. Exits non-zero when a root cannot be searched
 # or a file cannot be rewritten, so the daily job skips pruning a version a
@@ -26,7 +26,7 @@ if [ $# -gt 0 ]; then
     [ -d "$root" ] || { echo "no such directory: $root" >&2; status=1; }
   done
 else
-  set -- "$HOME/Git" "$HOME/.t3/worktrees"
+  set -- "$HOME/Work" "$HOME/.t3/worktrees"
 fi
 for root; do
   shift

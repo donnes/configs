@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HOME = Path.home()
-GIT_ROOT = HOME / "Git"
+GIT_ROOT = HOME / "Work"
 APP_DBS = {
     "Purpose OS": HOME / ".purpose-os/userdata/statev2.sqlite",
     "T3 Code": HOME / ".t3/userdata/statev2.sqlite",
@@ -230,7 +230,7 @@ def fsmonitor_targets(procs):
 
 
 def find_repos():
-    """Main checkouts under ~/Git, plus repos that own worktrees in the app folders."""
+    """Main checkouts under ~/Work, plus repos that own worktrees in the app folders."""
     repos = set()
     if GIT_ROOT.is_dir():
         for dirpath, dirnames, filenames in os.walk(GIT_ROOT):
@@ -585,7 +585,7 @@ def leftover_report(procs, threads, removed_paths, fs_targets):
     if stale:
         summary += "; watching missing paths: " + ", ".join(stale)
     if outside:
-        summary += "; outside ~/Git: " + ", ".join(outside)
+        summary += "; outside ~/Work: " + ", ".join(outside)
     lines.append(summary)
     lines.extend(container_report(removed_paths))
     return lines

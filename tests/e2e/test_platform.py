@@ -131,12 +131,12 @@ class PlatformTests(CliTestCase):
         data = self.home / 'mise data'
         self.env['MISE_DATA_DIR'] = str(data)
         stale = f'export NODE_BINARY="{data}/installs/node/24.13.1/bin/node"\nexport OTHER=1\n'
-        project = self.write('Git/app/ios/.xcode.env.local', stale, home=True)
+        project = self.write('Work/app/ios/.xcode.env.local', stale, home=True)
         project.chmod(0o640)
-        custom = self.write('Git/custom/ios/.xcode.env.local', 'export NODE_BINARY=/opt/homebrew/bin/node\n', home=True)
+        custom = self.write('Work/custom/ios/.xcode.env.local', 'export NODE_BINARY=/opt/homebrew/bin/node\n', home=True)
         # Shares the data directory's first word, so only a whole-path prefix keeps it.
-        nearby = self.write('Git/nearby/ios/.xcode.env.local', f'export NODE_BINARY="{self.home}/mise/bin/node"\n', home=True)
-        vendored = self.write('Git/app/node_modules/dep/ios/.xcode.env.local', stale, home=True)
+        nearby = self.write('Work/nearby/ios/.xcode.env.local', f'export NODE_BINARY="{self.home}/mise/bin/node"\n', home=True)
+        vendored = self.write('Work/app/node_modules/dep/ios/.xcode.env.local', stale, home=True)
 
         def helper(*args):
             return subprocess.run(['sh', str(self.repo / 'macos/bin/xcode-node-env'), *args], env=self.env,
@@ -174,14 +174,14 @@ class PlatformTests(CliTestCase):
         self.assertEqual(self.launchd_job('dev.dstech.guipath').returncode, 0)
         self.assertIn(str(self.home / '.local/share/mise/shims'), self.state['launchd']['env']['PATH'].split(':'))
         # The daily job repoints Xcode's Node at the shim before pruning installs...
-        project = self.write('Git/app/ios/.xcode.env.local',
+        project = self.write('Work/app/ios/.xcode.env.local',
                              f'export NODE_BINARY="{self.home}/.local/share/mise/installs/node/24.13.1/bin/node"\n', home=True)
         job = self.launchd_job('dev.dstech.mise-prune')
         self.assertEqual(job.returncode, 0, job.stderr)
         self.assertEqual(project.read_text(), f'export NODE_BINARY="{self.home}/.local/share/mise/shims/node"\n')
         self.assertEqual(self.state['mise']['pruned'], 1)
         # ...and skips the prune when a project it cannot search may still name a version.
-        locked = self.home / 'Git/locked'
+        locked = self.home / 'Work/locked'
         locked.mkdir()
         locked.chmod(0)
         self.addCleanup(locked.chmod, 0o755)

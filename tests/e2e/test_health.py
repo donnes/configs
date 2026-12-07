@@ -134,7 +134,7 @@ class HealthTests(CliTestCase):
         self.check(report, 'ok', 'Apply receipt', 'completed')
         self.check(report, 'note', 'Managed files', 'role unknown')
         # A job that ran and failed is a failure, not a loaded agent.
-        locked = self.home / 'Git/locked'
+        locked = self.home / 'Work/locked'
         locked.mkdir(parents=True)
         locked.chmod(0)
         self.addCleanup(locked.chmod, 0o755)

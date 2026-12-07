@@ -25,7 +25,7 @@ If the script errors or a thread database can't be read, remove nothing and repo
 
 ## What the script enforces
 
-- **Discovery:** It runs `git worktree list --porcelain` for every repo under `~/Git`, including nested org folders. It also includes the repos that own `~/.purpose-os/worktrees/*/*` and `~/.t3/worktrees/*/*`. It never touches a main checkout or a symlinked folder. One app folder is a symlink to a main checkout.
+- **Discovery:** It runs `git worktree list --porcelain` for every repo under `~/Work`, including nested org folders. It also includes the repos that own `~/.purpose-os/worktrees/*/*` and `~/.t3/worktrees/*/*`. It never touches a main checkout or a symlinked folder.
 - **Thread protection:** It opens both apps' `statev2.sqlite` read-only and matches threads by `worktreePath`. A worktree is kept if a non-deleted thread on it, or that thread's `lineage.rootThreadId`, is any of these:
   - unsettled and unarchived, which includes subagent and review child threads
   - snoozed into the future

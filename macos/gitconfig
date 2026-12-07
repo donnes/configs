@@ -18,8 +18,8 @@
 	untrackedCache = true
 # fsmonitor starts a daemon per worktree on first `git status`, so it is limited
 # to project checkouts. Globally, every repo git touches got one, including tool
-# caches like uv's. Linked worktrees match through their gitdir under ~/Git.
-[includeIf "gitdir:~/Git/"]
+# caches like uv's. Linked worktrees match through their gitdir under ~/Work.
+[includeIf "gitdir:~/Work/"]
 	path = gitconfig-fsmonitor
 [feature]
 	manyFiles = true
