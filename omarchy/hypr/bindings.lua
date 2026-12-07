@@ -30,18 +30,16 @@
 
 -- Screen capture off the Print key, which this keyboard does not have.
 -- SUPER+SHIFT+S and SUPER+SHIFT+P previously opened the Google Maps and
--- Google Photos webapps; both are still available from the apps menu.
-hl.unbind("SUPER + SHIFT + S")
-hl.unbind("SUPER + SHIFT + P")
-
-o.bind("SUPER + SHIFT + S", "Screenshot", "omarchy-capture-screenshot")
-o.bind(
+-- Google Photos webapps, and SUPER+SHIFT+T opened btop; all are still
+-- available from the apps menu.
+o.rebind("SUPER + SHIFT + S", "Screenshot", "omarchy-capture-screenshot")
+o.rebind(
   "SUPER + SHIFT + R",
   "Screenrecording",
   "omarchy-capture-screenrecording --stop-recording || omarchy-menu toggle trigger.capture.screenrecord"
 )
-o.bind("SUPER + SHIFT + P", "Color picker", "pkill hyprpicker || hyprpicker -a")
-o.bind("SUPER + SHIFT + T", "Extract text (OCR) from screenshot", "omarchy-capture-text")
+o.rebind("SUPER + SHIFT + P", "Color picker", "pkill hyprpicker || hyprpicker -a")
+o.rebind("SUPER + SHIFT + T", "Extract text (OCR) from screenshot", "omarchy-capture-text")
 
 -- Drop the HEY calendar and email webapp bindings.
 hl.unbind("SUPER + SHIFT + C")
