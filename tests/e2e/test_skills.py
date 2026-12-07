@@ -19,10 +19,17 @@ class SkillCollectionTests(CliTestCase):
         claude.symlink_to(alias / '.agents/skills/gone')
         foreign = claude.parent / 'foreign'
         foreign.symlink_to(self.home / 'missing/foreign')
+        gemini = self.home / '.gemini/config/skills/gone'
+        gemini.parent.mkdir(parents=True)
+        gemini.symlink_to(self.repo / 'agents/skills/gone')
+        gemini_foreign = gemini.parent / 'omarchy'
+        gemini_foreign.symlink_to(self.home / 'missing/omarchy')
         self.cli('--only', 'skills')
         self.assertFalse(agent.is_symlink())
         self.assertFalse(claude.is_symlink())
+        self.assertFalse(gemini.is_symlink())
         self.assertTrue(foreign.is_symlink())
+        self.assertTrue(gemini_foreign.is_symlink())
 
     def test_command_center_skills_are_opt_in_and_removable(self):
         managed = self.write('agents/skills/fleet/provision-box/SKILL.md', 'provision').parent
@@ -31,23 +38,29 @@ class SkillCollectionTests(CliTestCase):
         self.env['CLAUDE_CONFIG_DIR'] = str(custom)
         agent = self.home / '.agents/skills/provision-box'
         claude = custom / 'skills/provision-box'
+        gemini = self.home / '.gemini/config/skills/provision-box'
         # The default selection, minus what needs a package manager or Omarchy.
         self.cli('--skip', 'packages,gh-extensions,agents,nvim,shell,tmux,git')
         self.assertFalse(agent.exists())
+        self.assertFalse(gemini.exists())
         self.assertEqual((custom / 'skills/example/SKILL.md').read_text(), 'shared')
+        self.assertEqual((self.home / '.gemini/config/skills/example/SKILL.md').read_text(), 'shared')
         self.cli('--only', 'command-center', '--dry-run')
         self.assertFalse(agent.exists())
         self.cli('--only', 'command-center')
         self.assertEqual(agent.resolve(), managed)
         self.assertEqual(claude.resolve(), managed)
+        self.assertEqual(gemini.resolve(), managed)
         self.cli('--only', 'skills')
         self.assertEqual(agent.resolve(), managed)
         self.assertEqual(claude.resolve(), managed)
+        self.assertEqual(gemini.resolve(), managed)
         foreign = self.write('.agents/skills/foreign-manager/SKILL.md', 'foreign', home=True)
         self.write('agents/skills/fleet/foreign-manager/SKILL.md', 'repository')
         self.cli('uninstall', '--only', 'command-center')
         self.assertFalse(agent.is_symlink())
         self.assertFalse(claude.is_symlink())
+        self.assertFalse(gemini.is_symlink())
         self.assertEqual((managed / 'SKILL.md').read_text(), 'provision')
         self.assertEqual(foreign.read_text(), 'foreign')
         self.cli('--only', 'command-center')
@@ -55,6 +68,7 @@ class SkillCollectionTests(CliTestCase):
         self.assertFalse(managed.exists())
         self.assertFalse(agent.is_symlink())
         self.assertFalse(claude.is_symlink())
+        self.assertFalse(gemini.is_symlink())
 
     def test_grouped_skills_install_alongside_ungrouped_ones(self):
         personal = self.write('agents/skills/personal/mine/SKILL.md', 'mine').parent
@@ -62,7 +76,7 @@ class SkillCollectionTests(CliTestCase):
         self.write('agents/skills/design/LICENSE', 'license')
         self.write('agents/skills/example/SKILL.md', 'shared')
         self.cli('--only', 'skills')
-        for root in ['.agents/skills', '.claude/skills']:
+        for root in ['.agents/skills', '.claude/skills', '.gemini/config/skills']:
             with self.subTest(root=root):
                 self.assertEqual((self.home / root / 'mine').resolve(), personal)
                 self.assertEqual((self.home / root / 'sketch').resolve(), grouped)
@@ -76,17 +90,19 @@ class SkillCollectionTests(CliTestCase):
         self.assertFalse(personal.exists())
         self.assertFalse((self.home / '.agents/skills/mine').is_symlink())
         self.assertFalse((self.home / '.claude/skills/mine').is_symlink())
+        self.assertFalse((self.home / '.gemini/config/skills/mine').is_symlink())
 
     def test_os_skills_install_only_on_their_os(self):
         mac = self.write('agents/skills/macos/simulator/SKILL.md', 'mac').parent
         self.write('agents/skills/omarchy/hyprland/SKILL.md', 'omarchy')
         self.cli('--only', 'skills')
-        for root in ['.agents/skills', '.claude/skills']:
+        for root in ['.agents/skills', '.claude/skills', '.gemini/config/skills']:
             with self.subTest(root=root):
                 self.assertEqual((self.home / root / 'simulator').resolve(), mac)
                 self.assertFalse((self.home / root / 'hyprland').exists())
         self.cli('uninstall', '--only', 'skills')
         self.assertFalse((self.home / '.claude/skills/simulator').is_symlink())
+        self.assertFalse((self.home / '.gemini/config/skills/simulator').is_symlink())
 
     def test_skill_collection_install_rejects_duplicate_names_before_linking(self):
         self.write('agents/skills/example/SKILL.md', 'shared')
@@ -97,6 +113,7 @@ class SkillCollectionTests(CliTestCase):
                 self.assertIn('ambiguous tracked skill: example', result.stderr)
                 self.assertFalse((self.home / '.agents').exists())
                 self.assertFalse((self.home / '.claude').exists())
+                self.assertFalse((self.home / '.gemini').exists())
 
     def test_detached_skill_updates_its_original_collection(self):
         for collection, name in [('agents/skills/fleet', 'provision-box'), ('agents/skills/personal', 'mine'),

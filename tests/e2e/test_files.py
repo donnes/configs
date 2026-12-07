@@ -15,6 +15,10 @@ class FilesTests(CliTestCase):
         self.env['CODEX_HOME'] = str(custom)
         skill = self.write('agents/skills/example/SKILL.md', 'example').parent
         foreign = self.write('.agents/skills/foreign/SKILL.md', 'foreign', home=True)
+        external = self.write('external/omarchy/SKILL.md', 'omarchy', home=True).parent
+        gemini_foreign = self.home / '.gemini/config/skills/omarchy'
+        gemini_foreign.parent.mkdir(parents=True)
+        gemini_foreign.symlink_to(external, target_is_directory=True)
         self.cli('--only', 'agents,skills', '--dry-run')
         self.assertFalse((custom / 'AGENTS.md').exists())
         self.cli('--only', 'agents,skills')
@@ -22,11 +26,14 @@ class FilesTests(CliTestCase):
         self.assertIn('MAC_CONTEXT', (custom / 'AGENTS.md').read_text())
         self.assertEqual((self.home / '.claude/CLAUDE.md').resolve(), (custom / 'AGENTS.md').resolve())
         self.assertEqual((self.home / '.agents/skills/example').resolve(), skill)
+        self.assertEqual((self.home / '.gemini/config/skills/example').resolve(), skill)
         self.cli('uninstall', '--only', 'agents,skills')
         self.assertFalse((custom / 'AGENTS.md').is_symlink())
         self.assertFalse((self.home / '.agents/skills/example').is_symlink())
         self.assertFalse((self.home / '.claude/skills/example').is_symlink())
+        self.assertFalse((self.home / '.gemini/config/skills/example').is_symlink())
         self.assertEqual(foreign.read_text(), 'foreign')
+        self.assertEqual(gemini_foreign.resolve(), external)
         self.assertEqual((skill / 'SKILL.md').read_text(), 'example')
 
     def test_unattended_install_keeps_conflicts_through_linked_skills(self):

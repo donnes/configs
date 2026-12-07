@@ -156,7 +156,8 @@ class HealthTests(CliTestCase):
         # --strict fails on warnings until each is recorded as an exception.
         machine = self.write('.config/donnes-configs/machine.json', json.dumps({'role': 'worker'}), home=True)
         self.write('.codex-work/AGENTS.override.md', 'stale', home=True)
-        self.check(self.health(0), 'warn', 'Managed files', 'command-center skills on a worker', '~/.agents/skills/provision-box')
+        self.check(self.health(0), 'warn', 'Managed files', 'command-center skills on a worker',
+                   '~/.agents/skills/provision-box', '~/.gemini/config/skills/provision-box')
         report = self.health(1, '--strict')
         warned = sorted(check['id'] for check in report['checks'] if check['status'] == 'fail')
         self.assertEqual(warned, ['agents-override:~/.codex-work/AGENTS.override.md', 'checkout:git',

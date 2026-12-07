@@ -246,7 +246,11 @@ export class Health {
     }
     if (this.role === 'command-center') return;
     const fleet = path.join(this.repo, 'agents/skills/fleet');
-    const roots = [path.join(this.home, '.agents/skills'), ...homes.map(homes => path.join(homes.claude, 'skills'))];
+    const roots = [
+      path.join(this.home, '.agents/skills'),
+      path.join(this.home, '.gemini/config/skills'),
+      ...homes.map(homes => path.join(homes.claude, 'skills')),
+    ];
     const installed = [...new Set(roots.flatMap(root => children(fleet).map(skill => path.join(root, path.basename(skill)))
       .filter(link => realPath(link) === realPath(path.join(fleet, path.basename(link))))))];
     if (installed.length) this.report('warn', `command-center skills on a worker: ${installed.map(file => this.files.pretty(file)).join(', ')}; run ./cli uninstall --only command-center`, 'role:command-center-skills');

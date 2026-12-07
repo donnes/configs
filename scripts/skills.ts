@@ -39,8 +39,11 @@ export class Skills {
   }
 
   private agentRoots() {
-    return [path.join(this.files.home, '.agents/skills'),
-      path.join(this.claudeHome, 'skills')];
+    return [
+      path.join(this.files.home, '.agents/skills'),
+      path.join(this.claudeHome, 'skills'),
+      path.join(this.files.home, '.gemini/config/skills'),
+    ];
   }
 
   private resolvedLink(file: string, seen = new Set<string>()): string | undefined {
