@@ -1,5 +1,6 @@
 atuin
 bash-preexec
+distrobox
 fastlane
 hex-bin
 jdk-openjdk
