@@ -47,7 +47,6 @@ INSTALLERS = {
     'omarchy-install-gaming-steam': ['steam'],
     'omarchy-install-service-tailscale': ['tailscale'],
     'omarchy-install-editor-zed': ['zed', 'omazed'],
-    'omarchy-install-browser zen': ['zen-browser-bin'],
 }
 
 def brew():
@@ -84,10 +83,20 @@ def brew():
 T3_RELEASES = 'https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30'
 T3_DOWNLOADS = 'https://github.com/pingdotgg/t3code/releases/download/'
 HYPERFRAMES_DOWNLOAD = 'https://hyperframes.dev/studio/download?os=linux'
-HYPERFRAMES_APPIMAGE = '''#!/bin/sh
+APPIMAGE = '''#!/bin/sh
 [ "$#" = 2 ] && [ "$1" = --appimage-extract ] || exit 1
-mkdir -p squashfs-root && printf icon > "squashfs-root/$2"
+mkdir -p "squashfs-root/$(dirname "$2")" && printf icon > "squashfs-root/$2"
 '''
+PAPER_FEED = 'https://download.todesktop.com/2601167vjw8xe/'
+PAPER_FILE = 'paper-desktop-0.5.19-build-261113wtgdq1unn-x86_64.AppImage'
+
+
+def paper_manifest():
+    # The feed lists every Linux package; the top-level path and sha512 name the AppImage.
+    digest = base64.b64encode(hashlib.sha512(APPIMAGE.encode()).digest()).decode()
+    return (f'version: 0.5.19\nfiles:\n  - url: {PAPER_FILE}\n    sha512: {digest}\n'
+            f'  - url: paper-desktop-0.5.19-build-261113wtgdq1unn-amd64.deb\n    sha512: deb\n'
+            f'path: {PAPER_FILE}\nsha512: {digest}\n')
 
 
 ANDROID_REPOSITORY = 'https://dl.google.com/android/repository/'
@@ -152,7 +161,13 @@ def curl():
     # The AppImage double only extracts a file into ./squashfs-root, as the runtime does.
     if len(args) == 4 and args[:2] == ['-fsSL', '-o'] and args[3] == HYPERFRAMES_DOWNLOAD:
         state['hyperframes']['downloads'] += 1
-        Path(args[2]).write_text(HYPERFRAMES_APPIMAGE)
+        Path(args[2]).write_text(APPIMAGE)
+        done()
+    if args == ['-fsSL', PAPER_FEED + 'latest-linux.yml']:
+        done(out=paper_manifest())
+    if len(args) == 4 and args[:2] == ['-fsSL', '-o'] and args[3] == PAPER_FEED + PAPER_FILE:
+        state['paper']['downloads'] += 1
+        Path(args[2]).write_text(APPIMAGE)
         done()
     # GitHub's releases API (newest first) and each tag's assets, which hold
     # the tag's own AppImage bytes; "manifests" overrides a published manifest.
@@ -326,6 +341,21 @@ def vp():
     unexpected()
 
 
+def update_desktop_database():
+    # Rebuilds the directory's mimeinfo.cache from its entries' MimeType keys.
+    if len(args) != 1 or not Path(args[0]).is_dir():
+        unexpected()
+    handlers = {}
+    for entry in sorted(Path(args[0]).glob('*.desktop')):
+        for line in entry.read_text().splitlines():
+            if line.startswith('MimeType='):
+                for kind in filter(None, line[len('MimeType='):].split(';')):
+                    handlers.setdefault(kind, []).append(entry.name)
+    lines = [f'{kind}={";".join(names)};' for kind, names in sorted(handlers.items())]
+    (Path(args[0]) / 'mimeinfo.cache').write_text('\n'.join(['[MIME Cache]', *lines, '']))
+    done()
+
+
 handlers = {'brew': brew, 'curl': curl, 'gh': gh, 'systemctl': systemctl, 'launchctl': launchctl,
-            'mise': mise, 'npx': npx, 'vp': vp, 'sdkmanager': sdkmanager}
+            'mise': mise, 'npx': npx, 'vp': vp, 'sdkmanager': sdkmanager, 'update-desktop-database': update_desktop_database}
 handlers.get(name, packages)()

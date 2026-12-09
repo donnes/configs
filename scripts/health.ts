@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import { children, Files, realPath, within } from './files.ts';
 import {
-  androidSdk, apps, components, ghExtensions, Installer, listed, missingHomebrew, missingPacman, runtimeHomes, t3code, hyperframes,
+  androidSdk, apps, components, ghExtensions, Installer, listed, missingHomebrew, missingPacman, runtimeHomes, t3code, hyperframes, paper,
   type Component, type Profile, type RuntimeHomes,
 } from './install.ts';
 import { isRecord, miseCurrent, miseFragments, vitePlusHome, vitePlusScopes, type MiseTool } from './mise.ts';
@@ -272,6 +272,7 @@ export class Health {
         });
         const fileApps = [
           ['T3 Code', [t3code.appImage]], ['HyperFrames', [hyperframes.appImage, hyperframes.entry]],
+          ['Paper', [paper.appImage, paper.entry]],
           ['Android SDK', androidSdk.packages.map(name => path.join(androidSdk.root, ...name.split(';')))],
         ] as const;
         for (const [name, files] of fileApps) {

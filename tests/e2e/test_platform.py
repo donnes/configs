@@ -56,21 +56,22 @@ class PlatformTests(CliTestCase):
     def test_omarchy_apps_install_only_when_missing(self):
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
         # pacman cannot install AUR packages, and Omarchy's installers reopen apps that are present.
-        self.boundary(pacman={'installed': 'steam mangohud lact tailscale zed omazed helium-browser-bin oversteer usb_modeswitch'.split(),
+        self.boundary(pacman={'installed': 'steam mangohud lact zed omazed helium-browser-bin oversteer usb_modeswitch'.split(),
                               'aur': ['oversteer', 'new-lg4ff-dkms-git', 'usb_modeswitch', 'helium-browser-bin']})
-        for app in ['Applications/T3-Code.AppImage', 'Applications/HyperFrames.AppImage', '.local/share/applications/hyperframes.desktop']:
+        for app in ['Applications/T3-Code.AppImage', 'Applications/HyperFrames.AppImage', '.local/share/applications/hyperframes.desktop',
+                    'Applications/Paper.AppImage', '.local/share/applications/paper-desktop.desktop']:
             self.write(app, 'installed', home=True)
         before = self.state
         self.cli('--only', 'apps', '--dry-run')
         self.assertEqual(self.state, before)
         self.cli('--only', 'apps')
-        self.assertLessEqual({'lib32-mangohud', 'new-lg4ff-dkms-git', 'zen-browser-bin'}, set(self.state['pacman']['installed']))
+        self.assertLessEqual({'lib32-mangohud', 'new-lg4ff-dkms-git', 'tailscale'}, set(self.state['pacman']['installed']))
         self.env['DONNES_CONFIGS_PROFILE'] = 'macos'
         self.assertNotIn('apps', self.interactive(['--interactive'], [('Select components', '\x03')], code=130))
 
     def test_omarchy_installs_the_appimages_once(self):
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
-        installed = 'steam mangohud lib32-mangohud lact tailscale zed omazed zen-browser-bin helium-browser-bin oversteer new-lg4ff-dkms-git usb_modeswitch'.split()
+        installed = 'steam mangohud lib32-mangohud lact tailscale zed omazed helium-browser-bin oversteer new-lg4ff-dkms-git usb_modeswitch'.split()
         nightly = 'v0.1.2-nightly.20261021.3473'
         # Newest first: a maintainer preview, the nightly, then the stable release.
         self.boundary(pacman={'installed': installed + ['t3code-nightly-bin']},
@@ -86,7 +87,8 @@ class PlatformTests(CliTestCase):
         self.cli('--only', 'apps')
         self.assertEqual(app.read_text(), nightly)
         hyperframes = self.home / 'Applications/HyperFrames.AppImage'
-        for file in [app, hyperframes]:
+        paper = self.home / 'Applications/Paper.AppImage'
+        for file in [app, hyperframes, paper]:
             self.assertTrue(file.stat().st_mode & 0o111)
         # HyperFrames' own entry stays out of the launcher, so the step adds one with the AppImage's icon.
         entry = self.home / '.local/share/applications/hyperframes.desktop'
@@ -94,19 +96,27 @@ class PlatformTests(CliTestCase):
         self.assertIn(f'Exec="{hyperframes}" %U\n', entry.read_text())
         self.assertIn(f'Icon={icon}\n', entry.read_text())
         self.assertEqual(icon.read_text(), 'icon')
+        # Sign-in returns through paper://, which xdg-open and the browser's portal must route to Paper.
+        applications = self.home / '.local/share/applications'
+        paper_entry = (applications / 'paper-desktop.desktop').read_text()
+        self.assertIn(f'Exec={paper} %U\n', paper_entry)
+        self.assertIn('x-scheme-handler/paper=paper-desktop.desktop;\n', (applications / 'mimeinfo.cache').read_text())
+        self.assertEqual((self.home / '.local/share/icons/paper-desktop.png').read_text(), 'icon')
         # A later run must not download over an installed app, and restores only a missing entry.
         entry.unlink()
         self.cli('--only', 'apps')
         self.assertTrue(entry.exists())
         self.assertEqual(self.state['t3code']['downloads'], [f'T3-Code-{nightly[1:]}-x86_64.AppImage'] * 2)
         self.assertEqual(self.state['hyperframes']['downloads'], 1)
-        self.assertEqual(sorted(path.name for path in self.home.iterdir() if path.name.startswith('.hyperframes')), [])
+        self.assertEqual(self.state['paper']['downloads'], 1)
+        self.assertEqual(sorted(path.name for path in self.home.iterdir() if path.name.startswith('.appimage-extract')), [])
 
     def test_omarchy_installs_the_android_sdk_once(self):
         self.env['DONNES_CONFIGS_PROFILE'] = 'omarchy'
-        installed = 'steam mangohud lib32-mangohud lact tailscale zed omazed zen-browser-bin helium-browser-bin oversteer new-lg4ff-dkms-git usb_modeswitch godot blender'.split()
+        installed = 'steam mangohud lib32-mangohud lact tailscale zed omazed helium-browser-bin oversteer new-lg4ff-dkms-git usb_modeswitch godot blender'.split()
         self.boundary(pacman={'installed': installed}, android={'checksum': 'f' * 40})
-        for app in ['Applications/T3-Code.AppImage', 'Applications/HyperFrames.AppImage', '.local/share/applications/hyperframes.desktop']:
+        for app in ['Applications/T3-Code.AppImage', 'Applications/HyperFrames.AppImage', '.local/share/applications/hyperframes.desktop',
+                    'Applications/Paper.AppImage', '.local/share/applications/paper-desktop.desktop']:
             self.write(app, 'installed', home=True)
         sdk = self.home / 'Android/Sdk'
         packages = ['platform-tools', 'build-tools;35.0.1', 'platforms;android-35', 'cmdline-tools;latest', 'cmake;3.10.2.4988404', 'ndk;28.1.13356709',

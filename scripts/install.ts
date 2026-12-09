@@ -80,7 +80,6 @@ export const apps: App[] = [
   { name: 'racing wheel tools', packages: ['oversteer', 'new-lg4ff-dkms-git', 'usb_modeswitch'], aur: true },
   { name: 'Tailscale', packages: ['tailscale'], installer: ['omarchy-install-service-tailscale'] },
   { name: 'Zed', packages: ['zed', 'omazed'], installer: ['omarchy-install-editor-zed'] },
-  { name: 'Zen', packages: ['zen-browser-bin'], installer: ['omarchy-install-browser', 'zen'] },
   { name: 'Helium', packages: ['helium-browser-bin'], aur: true },
   { name: 'Godot', packages: ['godot'] },
   { name: 'Blender', packages: ['blender'] },
@@ -104,6 +103,18 @@ export const hyperframes = {
   download: 'https://hyperframes.dev/studio/download?os=linux',
   entry: '.local/share/applications/hyperframes.desktop',
   icon: '.local/share/icons/dev.hyperframes.desktop.png',
+};
+
+// Paper's desktop app is a ToDesktop AppImage that updates itself from this
+// feed. Sign-in returns through a paper:// link, so the entry carries Paper's
+// desktopName and the user's mimeinfo.cache must list it: GIO and the browser's
+// open-with portal only offer handlers from that cache. xdg-open's generic mode
+// takes Exec's first word literally, so the path stays unquoted.
+export const paper = {
+  appImage: 'Applications/Paper.AppImage',
+  feed: 'https://download.todesktop.com/2601167vjw8xe',
+  entry: '.local/share/applications/paper-desktop.desktop',
+  icon: '.local/share/icons/paper-desktop.png',
 };
 
 // Godot's Android export (Exporting for Android in the 4.7 docs) and React Native
@@ -278,6 +289,7 @@ export class Installer {
     }
     this.t3code();
     this.hyperframes();
+    this.paper();
     this.androidSdk();
   }
 
@@ -325,11 +337,15 @@ export class Installer {
     const releases: { tag_name: string }[] = JSON.parse(download(t3code.releases));
     const tag = releases.find(release => release.tag_name.includes('-nightly.'))?.tag_name;
     if (!tag) throw new Error('T3 Code: no nightly release found');
-    // electron-updater's manifest names the x86_64 AppImage and its checksum.
-    const manifest = download(`${t3code.downloads}/${tag}/nightly-linux.yml`);
+    this.updaterAppImage('T3 Code', appImage, `${t3code.downloads}/${tag}`, 'nightly-linux.yml');
+  }
+
+  // electron-updater's manifest names the x86_64 AppImage and its checksum.
+  private updaterAppImage(name: string, appImage: string, base: string, manifestFile: string) {
+    const manifest = download(`${base}/${manifestFile}`);
     const file = manifest.match(/^path: (\S+)$/m)?.[1], sha512 = manifest.match(/^sha512: (\S+)$/m)?.[1];
-    if (!file || !sha512) throw new Error(`T3 Code: cannot read the ${tag} manifest`);
-    this.appImage(appImage, `${t3code.downloads}/${tag}/${file}`, sha512);
+    if (!file || !sha512) throw new Error(`${name}: cannot read ${base}/${manifestFile}`);
+    this.appImage(appImage, `${base}/${file}`, sha512);
   }
 
   private hyperframes() {
@@ -343,21 +359,46 @@ export class Installer {
     if (fs.existsSync(entry)) { this.files.log('skip', `HyperFrames: ${this.files.pretty(entry)} exists`); return; }
     this.files.log('app', `HyperFrames: launcher entry -> ${this.files.pretty(entry)}`);
     if (this.files.dryRun) return;
-    const extracted = fs.mkdtempSync(path.join(this.files.home, '.hyperframes-icon-'));
-    try {
-      spawnSync(appImage, ['--appimage-extract', path.basename(icon)], { cwd: extracted, stdio: 'ignore' });
-      const file = path.join(extracted, 'squashfs-root', path.basename(icon));
-      if (!fs.existsSync(file)) throw new Error(`HyperFrames: ${path.basename(icon)} is missing from the AppImage`);
-      fs.mkdirSync(path.dirname(icon), { recursive: true });
-      fs.copyFileSync(file, icon);
-    } finally {
-      fs.rmSync(extracted, { recursive: true, force: true });
-    }
+    this.extract('HyperFrames', appImage, path.basename(icon), icon);
     fs.mkdirSync(path.dirname(entry), { recursive: true });
     fs.writeFileSync(entry, [
       '[Desktop Entry]', 'Type=Application', 'Name=HyperFrames', 'Comment=Write HTML, render video',
       `Exec="${appImage}" %U`, `Icon=${icon}`, 'Terminal=false', 'Categories=AudioVideo;Video;', 'StartupWMClass=hyperframes', '',
     ].join('\n'));
+  }
+
+  private paper() {
+    const appImage = this.destination(paper.appImage);
+    if (fs.existsSync(appImage)) this.files.log('skip', 'Paper: already installed');
+    else {
+      this.files.log('app', `Paper: latest AppImage -> ${this.files.pretty(appImage)}`);
+      if (!this.files.dryRun) this.updaterAppImage('Paper', appImage, paper.feed, 'latest-linux.yml');
+    }
+    const entry = this.destination(paper.entry), icon = this.destination(paper.icon);
+    if (fs.existsSync(entry)) { this.files.log('skip', `Paper: ${this.files.pretty(entry)} exists`); return; }
+    this.files.log('app', `Paper: launcher entry -> ${this.files.pretty(entry)}`);
+    if (this.files.dryRun) return;
+    this.extract('Paper', appImage, 'usr/share/icons/hicolor/256x256/apps/paper-desktop.png', icon);
+    fs.mkdirSync(path.dirname(entry), { recursive: true });
+    fs.writeFileSync(entry, [
+      '[Desktop Entry]', 'Type=Application', 'Name=Paper', `Exec=${appImage} %U`, `Icon=${icon}`, 'Terminal=false',
+      'Categories=Graphics;', 'StartupWMClass=Paper', 'MimeType=x-scheme-handler/paper;', '',
+    ].join('\n'));
+    run('update-desktop-database', [path.dirname(entry)]);
+  }
+
+  // An AppImage extracts the files matching its argument into ./squashfs-root.
+  private extract(name: string, appImage: string, file: string, destination: string) {
+    const extracted = fs.mkdtempSync(path.join(this.files.home, '.appimage-extract-'));
+    try {
+      spawnSync(appImage, ['--appimage-extract', file], { cwd: extracted, stdio: 'ignore' });
+      const source = path.join(extracted, 'squashfs-root', file);
+      if (!fs.existsSync(source)) throw new Error(`${name}: ${file} is missing from the AppImage`);
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(source, destination);
+    } finally {
+      fs.rmSync(extracted, { recursive: true, force: true });
+    }
   }
 
   // Downloads next to the destination, so a failed or tampered download never

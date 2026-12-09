@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BOUNDARY = Path(__file__).resolve().parent / 'boundary.py'
 COMMANDS = ['brew', 'curl', 'gh', 'yay', 'pacman', 'systemctl', 'launchctl', 'mise', 'npx',
             'omarchy-pkg-present', 'omarchy-pkg-add', 'omarchy-pkg-aur-add', 'omarchy-install-gaming-steam',
-            'omarchy-install-service-tailscale', 'omarchy-install-editor-zed', 'omarchy-install-browser']
+            'omarchy-install-service-tailscale', 'omarchy-install-editor-zed', 'update-desktop-database']
 EMPTY_STATE = {
     'unexpected': [],
     'brew': {'formulae': [], 'casks': [], 'taps': [], 'targets': {}},
@@ -42,6 +42,7 @@ EMPTY_STATE = {
     'vp': {'mode': 'managed'},
     't3code': {'tags': [], 'manifests': {}, 'downloads': []},
     'hyperframes': {'downloads': 0},
+    'paper': {'downloads': 0},
     'android': {'checksum': None, 'downloads': 0, 'installs': []},
 }
 
