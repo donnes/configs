@@ -54,3 +54,7 @@ o.bind("F10", "Toggle Hex dictation", "hex-dictation-toggle")
 
 -- Tinycast launcher and hotkeys, managed in Tinycast Settings.
 require("hypr.tinycast")
+
+-- Monodrive as the file manager, in place of Folio.
+o.rebind("SUPER + SHIFT + F", "File manager", "uwsm-app -- monodrive")
+o.rebind("SUPER + ALT + SHIFT + F", "File manager (cwd)", 'uwsm-app -- monodrive "$(omarchy-cmd-terminal-cwd)"')
