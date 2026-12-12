@@ -15,6 +15,10 @@ components, and `scripts/` for what each component does.
   its receipt line should say the run completed.
 - Apply changes on donnes-pc over SSH (`ssh donnes-pc`) from its own checkout,
   `~/.donnes/configs`, after the change is merged and pulled there.
+- Update a machine's checkout with `git fetch origin && git merge --ff-only
+  origin/main`, not `git pull`. T3 Code's auto-pull fast-forwards checkouts in
+  the background, and a `git pull` that races it fails with `Cannot rebase onto
+  multiple branches`.
 - `./cli`'s `packages` and `gh-extensions` steps install only what is missing
   and don't ask to upgrade installed packages, though a new package can pull
   newer dependencies. Upgrades are separate, explicit commands (`brew upgrade`,
