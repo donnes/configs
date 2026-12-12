@@ -12,14 +12,17 @@ and explore new ideas, skip fixes to code being replaced.
 
 Bring in delegates to help with the user's request, usually for review or
 feedback. If the user's instructions name council members, use those.
-Otherwise use Claude Fable 5.2 High, Astra 6.2 High from Codex, Gemini 4 Neon
-High from Antigravity, and Muse Wonder Full from Muse when Muse is available.
+Otherwise use Claude Fable 5.2 High, Astra 6.3 High from Codex, Grok 4.7 High
+from Grok Build, Gemini 4 Neon High from Antigravity, and Muse Wonder Full from
+Muse when Muse is available.
 
 In T3 Code, use `orchestrator_capabilities` to resolve the models, then
 `delegate_task` to start one delegate per model in parallel. Fable runs on the
 `claudeAgent` provider as `claude-fable-5-2` with `effort: high`. Astra runs on
-the `codex` provider as `gpt-6.2-astra` with `reasoningEffort: high`. Gemini runs
-on the `antigravity` provider as `gemini-4-neon` with `thought_level: high`.
+the `codex` provider as `gpt-6.3-astra` with `reasoningEffort: high`. Grok runs
+on the `cursor` provider (Grok Build) as `grok-4.7` with
+`reasoning_effort: high`. Gemini runs on the `antigravity` provider as
+`gemini-4-neon` with `thought_level: high`.
 Muse Wonder runs on the `muse` provider at its `Full` setting; take the model
 id and option name from `orchestrator_capabilities`. When the `muse` provider
 is disabled or lists no Wonder model, run the council without it and say so.
@@ -43,8 +46,8 @@ the user to resend the request starting with `/operator`, and stop.
 4. Read each reply with `sessions.read` and `"maxChars": 6000`. A session with
    no reply failed. For a fresh review, use `sessions.send` on the same session.
 
-Elsewhere, use the harness's subagent tools. If Fable, Astra or Gemini, or a
-member the user named, is unavailable, report it instead of substituting.
+Elsewhere, use the harness's subagent tools. If Fable, Astra, Grok or Gemini,
+or a member the user named, is unavailable, report it instead of substituting.
 
 Give each delegate the request and relevant context. For review or feedback,
 keep their work read-only. Collect their responses and summarize the useful
@@ -71,7 +74,8 @@ Rounds: 2
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | Claude Fable 5.2 | 7/10 | 9/10 |
-| Astra 6.2 | 8/10 | 10/10 |
+| Astra 6.3 | 8/10 | 10/10 |
+| Grok 4.7 | 8/10 | 9/10 |
 | Gemini 4 Neon | 7/10 | 9/10 |
 | Muse Wonder | 6/10 | 9/10 |
 ```
