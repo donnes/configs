@@ -27,7 +27,7 @@ Create one self-contained HTML file, capped at 512 KB.
 ### ✅ DO
 
 - Write it like a spec, not a landing page: dense, scannable, no hero, decorative chrome, marketing voice, or em dashes. Large numbers are fine on data pages when they carry the answer.
-- Prefer charts, tables and short labelled rows over paragraphs. Keep each block of prose to a few sentences; a wall of text defeats the point of a visual page.
+- Prefer one chart, table or compact list that answers the question. Add another section only for a distinct finding.
 - Take every color, font and the page padding from the Look tokens below.
 - Make it mobile-readable with a responsive viewport and no fixed-width layout.
 - Use semantic HTML, inline CSS, inline SVG, and HTTPS or data-URL images.
@@ -40,12 +40,14 @@ Never include external or module scripts, inline event handlers, `javascript:` U
 
 ## Words
 
-Every line of text states a fact from the work. Cut any text that brands the page, labels it or introduces it.
+Keep visible prose under 100 words for quick reports and 250 for full reports, excluding data and code. These are ceilings. A headline and chart can be the whole report. Preserve requested detail and any caveat that changes the conclusion.
 
 ### ✅ DO
 
-- Open the page with the headline. It states the main result in plain words with its number, such as "Cold start is 2x faster."
-- Name each section by what it contains, in two to four plain words: "Results", "How it works", "Not changed".
+- Start with one short headline stating the result, such as "All 44 tests passed". Include a number when it matters. Skip the subtitle, introduction and recap.
+- State each finding once, in one line. If the chart or table already shows it, delete the sentence. Keep labels, units and denominators needed to read the data.
+- Keep warnings and required actions visible. Put optional evidence or lengthy methods in native `<details>` with a specific `<summary>`.
+- Use two to four plain words for a section heading. Omit it when the headline or labels already identify the content.
 - Keep code identifiers in their real case, such as `useMemo` and `u64`, even inside uppercase labels.
 
 ### ❌ DON'T
@@ -57,35 +59,53 @@ Every line of text states a fact from the work. Cut any text that brands the pag
 
 ## Look
 
-Every page uses this fixed look wherever it is shown: near-black zinc surfaces, white and zinc text, one green accent, Inter for prose and a monospace for labels. Restyle the skill by editing these values here, not per page.
+Use the Harbor palette below with [dithercn](https://dithercn.dev/) ordered shading. Include both modes in each file. Follow the reader’s system appearance with CSS and default to dark when no preference is available. Use Harbor blue for the main result, muted ink for comparison bars and orange for warnings. The masks work offline without scripts.
 
 ```css
 :root {
-  --bg: #09090b;
-  --surface: #0c0c0e;
-  --surface-2: #121214;
-  --rule: #27272a;
-  --grid: #18181b;
-  --fg: #fafafa;
-  --fg-2: #e4e4e7;
-  --muted: #d4d4d8;
-  --body: #a1a1aa;
-  --dim: #71717a;
-  --faint: #52525b;
-  --accent: #86efac;
-  --bar: #3f3f46;
-  --c1: #86efac;
-  --c2: #7dd3fc;
-  --c3: #fcd34d;
-  --c4: #c4b5fd;
-  --c5: #fda4af;
-  --c6: #a1a1aa;
-  --good: #86efac;
-  --bad: #fca5a5;
+  color-scheme: dark;
+  --bg: #0b1018;
+  --surface: #11161e;
+  --rule: #20252e;
+  --grid: #1a1f27;
+  --fg: #dbe4f0;
+  --body: #b1bac5;
+  --bar: #888f9a;
+  --accent: #5b9cf2;
+  --warning: #ff9e64;
+  --bad: #ff7a93;
+  --good: #9ece6a;
+  --c5: #8cc4ff;
+  --surface-2: #151b23;
+  --c1: var(--accent);
+  --c2: var(--warning);
+  --c3: var(--good);
+  --c4: var(--bad);
+  --c6: var(--bar);
   --font: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --pad: clamp(20px, 5vw, 96px);
-  --radius: 6px;
+  --radius: 2px;
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h2v2h-2zM4 0h2v2h-2zM2 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM6 6h2v2h-2z'/%3E%3C/svg%3E");
+  --dense: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h2v2h-2zM2 0h2v2h-2zM4 0h2v2h-2zM6 0h2v2h-2zM2 2h2v2h-2zM6 2h2v2h-2zM0 4h2v2h-2zM2 4h2v2h-2zM4 4h2v2h-2zM6 4h2v2h-2zM2 6h2v2h-2zM6 6h2v2h-2z'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --rule: #dfe2e6;
+    --grid: #e6e8ec;
+    --fg: #1b2533;
+    --body: #474f5b;
+    --bar: #727983;
+    --accent: #2f6fd0;
+    --warning: #b15c00;
+    --bad: #c64343;
+    --good: #587539;
+    --c5: #1f5fbf;
+    --surface-2: #eaecf0;
+  }
 }
 html { background: var(--bg); color: var(--fg); font-family: var(--font); }
 body { margin: 0; padding: var(--pad); }
@@ -95,18 +115,37 @@ Use only these tokens in the rest of the CSS. Don't map them to a harness's them
 
 ### Type
 
-- **Headline:** `--font`, weight 700, `line-height: 1.05`, `letter-spacing: -.035em`, `font-size: clamp(32px, 5.5vw, 80px)`. Color the key figure `--accent`. A second line can drop to `--muted`.
-- **Section heading:** `--font`, weight 600, `--fg-2`, sentence case.
-- **Lede:** `--font`, `clamp(16px, 1.8vw, 28px)`, `--body`. Inline code sits in a `--surface-2` chip with a `--rule` border and `--radius`.
-- **Panel title:** `--mono`, uppercase, `letter-spacing: .15em`, `--fg-2`, in a `--surface-2` header row with its qualifier ("lower is better") right-aligned in `--dim`.
-- **Row label:** `--font` in `--fg-2`, followed by a smaller sublabel in `--dim`.
-- **Values and deltas:** `--mono`; deltas in `--accent` (or `--bad` when worse), neutral notes like "baseline" in `--dim`.
-- **Footnote:** `--mono`, small, `--faint`, with key numbers lifted to `--body`. Put the method and hardware there.
+- **Headline:** `--font`, weight 700, `line-height: 1.05`, `letter-spacing: -.035em`, `font-size: clamp(32px, 5.5vw, 80px)`. Color the key figure `--accent`.
+- **Section heading:** `--font`, weight 600, `--fg`, sentence case.
+- **Body:** `--font`, `clamp(16px, 1.8vw, 28px)`, `--body`. Inline code sits in a `--surface-2` chip with a `--rule` border and `--radius`.
+- **Optional panel title:** `--mono`, uppercase, `letter-spacing: .15em`, `--fg`, in a `--surface-2` header row with its qualifier ("lower is better") right-aligned in `--body`.
+- **Row label:** `--font` in `--fg`, with a sublabel only when needed to distinguish rows.
+- **Values and deltas:** `--mono`; deltas in `--accent` (or `--bad` when worse), neutral notes like "baseline" in `--body`.
+- **Footnote:** `--mono`, small, `--body`, with key numbers lifted to `--fg`. Include only source or method details that affect interpretation.
 
 ### Surfaces
 
-- Panels are `--surface` with a 1px `--rule` border and `--radius`; their header row is `--surface-2` with a `--rule` bottom border.
-- Faint 1px `--grid` vertical guide lines may mark the content edges and center. Nothing else is decorative: no gradients, glows or shadows.
+- Group related rows with spacing. When a panel helps, use `--surface` with a 1px `--rule` border and `--radius`. Use `--surface-2` for an optional header row.
+- Keep text, table cells and code on solid backgrounds. Skip glows, shadows, smooth color washes and full-page noise.
+
+### Ordered dither
+
+Give the first screen one clear dithered element. Use the main chart fill when present. For prose, tables or mocks, use a short strip under the opening result, outside any mock. Keep product UI faithful to its own design. Apply the same choice to the X version.
+
+The masks repeat a 4×4 Bayer tile with 2px squares. Use `--dither` for normal ink and `--dense` for emphasis. Never stretch the tile or mask text. To fade blue pixels into the page, put this on the opening text block. The gradient controls only the visibility of the pixels.
+
+```css
+.result::after {
+  content: "";
+  display: block;
+  margin-top: 16px;
+  width: min(100%, 320px);
+  height: 16px;
+  background: var(--accent);
+  mask-image: var(--dither), linear-gradient(to right, var(--fg), transparent);
+  mask-composite: intersect;
+}
+```
 
 ## Charts and Benchmarks
 
