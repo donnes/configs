@@ -5,10 +5,14 @@ description: Trigger this if the user says 'council'.
 
 # Council
 
-Before an audit, address outstanding PR comments, fix known issues, and run
-relevant checks. Give council the updated implementation; do not defer known
-fixes until reviews return. If the user wants to discard the implementation
-and explore new ideas, skip fixes to code being replaced.
+## Before review
+
+Read outstanding PR feedback and run relevant checks. When fixes are in
+scope, address known issues first and check the updated implementation.
+Skip fixes to code the user plans to replace. For a read-only review,
+report findings without editing the checkout or PR.
+
+## Choose delegates
 
 Bring in delegates to help with the user's request, usually for review or
 feedback. If the user's instructions name council members, use those.
@@ -47,22 +51,33 @@ the user to resend the request starting with `/operator`, and stop.
 Elsewhere, use the harness's subagent tools. If Fable, Astra or Grok,
 or a member the user named, is unavailable, report it instead of substituting.
 
-Give each delegate the request and relevant context. For review or feedback,
-keep their work read-only. Collect their responses and summarize the useful
-findings, disagreements, and recommended next steps.
+## Review rounds
 
-Do not wait idle. When a result arrives, check its findings against the code
-at once and decide what to fix while the other delegates run. Do not edit
-files while a delegate still reviews the same checkout. If the user's
-instructions mark a delegate as non-blocking, do not wait for it; treat a
-late result as feedback and do not record its score.
+Give each delegate the goal, scope, relevant diff and check results. Keep
+reviews read-only. For code reviews, ask for a score out of 10 and the
+realistic regression behind each requested test. Ask reviewers to flag
+redundant tests and accept direct proof for narrow fixes or UI polish
+when it meets the repository's testing rules.
 
-For a code review, ask each delegate for a score out of 10.
-Count each full review pass as one round.
-A fresh review after fixes starts a new round.
+Verify findings against the code as they arrive. Wait until reviewers finish
+with the checkout before editing it. Give explicitly non-blocking reviewers
+an isolated snapshot if edits will continue. Treat late results as feedback
+and omit their scores.
 
-If the work ends in a pull request, put the results in the PR description.
-Put this section before the model and harness line at the end:
+When fixes are in scope, make the smallest change that addresses each
+confirmed problem. Decline unrelated requests with reasons. If a necessary
+fix would materially expand the PR, explain the tradeoff and ask before
+expanding it. Never add tests or helpers just to improve a score.
+
+Recheck fixes and request a fresh round. Stop when reviewers are satisfied
+or only out-of-scope requests remain. Report any unresolved disagreement.
+
+## Reporting
+
+Summarize findings, disagreements and next steps in the thread. For code
+reviews, show scores by round. When updating a PR is authorized, put the
+table in its description before the final attribution line. Skip a separate
+comment. Write `no score` for a missing score.
 
 ```markdown
 ## Council review
@@ -76,14 +91,3 @@ Rounds: 2
 | Grok 4.7 | 8/10 | 9/10 |
 | Muse Wonder | 6/10 | 9/10 |
 ```
-
-If a delegate gives no score, write `no score`. Do not invent one.
-If the PR is open, edit the description. Do not post a comment for this.
-If there is no PR, put the same results in the final reply only.
-
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
-
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited.
