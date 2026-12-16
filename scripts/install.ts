@@ -435,6 +435,80 @@ export class Installer {
     }
   }
 
+  private async t3codeConfig(uninstall: boolean) {
+    // T3 Code refuses a symlinked theme file but follows a symlinked themes
+    // directory, so the directory is the link. Themes published on either
+    // machine land in the repo.
+    await this.link('shared/t3code/themes', '.t3/userdata/themes', uninstall);
+    // T3 Code symlinks <profile>/config/skills -> ~/.gemini/config/skills; agy's
+    // --gemini-dir protection boundary rejects nested symlinks accessed through
+    // that path, while an absolute path in ~/.gemini/config/skills.json works.
+    const userSkills = this.destination('.gemini/config/skills');
+    const userSkillsJson = this.destination('.gemini/config/skills.json');
+    const desiredSkillsJson = `${JSON.stringify({ entries: [{ path: userSkills }] }, null, 2)}\n`;
+    const userJsonTarget = this.files.target(userSkillsJson);
+    const userJsonContent = !userJsonTarget && fs.statSync(userSkillsJson, { throwIfNoEntry: false })?.isFile()
+      ? fs.readFileSync(userSkillsJson, 'utf8') : undefined;
+    if (uninstall) {
+      if (userJsonContent === desiredSkillsJson || (userJsonTarget && this.files.managed(userSkillsJson))) {
+        this.files.log('remove', this.files.pretty(userSkillsJson));
+        if (!this.files.dryRun) fs.unlinkSync(userSkillsJson);
+      }
+    } else if (userJsonContent === desiredSkillsJson) {
+      this.files.log('skip', `${this.files.pretty(userSkillsJson)} is current`);
+    } else if (userJsonContent !== undefined || (userJsonTarget && !this.files.managed(userSkillsJson))) {
+      this.files.log('keep', `${this.files.pretty(userSkillsJson)} differs from generated config`);
+      if (!this.files.dryRun) this.files.keep(userSkillsJson);
+    } else {
+      this.files.log(exists(userSkillsJson) ? 'replace' : 'write', this.files.pretty(userSkillsJson));
+      if (!this.files.dryRun) {
+        fs.mkdirSync(path.dirname(userSkillsJson), { recursive: true });
+        if (userJsonTarget) fs.unlinkSync(userSkillsJson);
+        const temporary = `${userSkillsJson}.donnes-configs.${process.pid}`;
+        fs.writeFileSync(temporary, desiredSkillsJson);
+        fs.renameSync(temporary, userSkillsJson);
+      }
+    }
+    const previewContent = this.files.dryRun ? desiredSkillsJson : undefined;
+    for (const profile of children(this.destination('.t3/userdata/providers/antigravity'))) {
+      if (this.files.target(profile) || !fs.statSync(profile, { throwIfNoEntry: false })?.isDirectory()) continue;
+      const skills = path.join(profile, 'config/skills');
+      const marker = path.join(skills, '.keep');
+      const skillsJson = path.join(profile, 'config/skills.json');
+      if (uninstall) {
+        this.files.unlink(userSkillsJson, skillsJson);
+        if (!this.files.target(skills) && fs.statSync(skills, { throwIfNoEntry: false })?.isDirectory()) {
+          const entries = fs.readdirSync(skills);
+          if (entries.length === 1 && entries[0] === '.keep' && fs.lstatSync(marker).isFile()) {
+            this.files.log('remove', this.files.pretty(skills));
+            if (!this.files.dryRun) { fs.unlinkSync(marker); fs.rmdirSync(skills); }
+          }
+        }
+        continue;
+      }
+      const target = this.files.target(skills);
+      const resolvedTarget = target ? path.resolve(path.dirname(skills), target) : undefined;
+      if (!target && fs.statSync(skills, { throwIfNoEntry: false })?.isDirectory() && fs.readdirSync(skills).length > 0) {
+        this.files.log('skip', `${this.files.pretty(skills)} is a non-empty directory`);
+      } else if (!target && exists(skills) && !fs.statSync(skills, { throwIfNoEntry: false })?.isDirectory()) {
+        this.files.log('keep', `${this.files.pretty(skills)} is not a directory`);
+        if (!this.files.dryRun) this.files.keep(skills);
+      } else if (target && resolvedTarget !== userSkills) {
+        this.files.log('keep', `${this.files.pretty(skills)} links to ${target}`);
+        if (!this.files.dryRun) this.files.keep(skills);
+      } else {
+        // A non-empty folder stops T3 Code's rmdir+symlink on launch.
+        this.files.log(target ? 'replace' : 'create', `${this.files.pretty(skills)} placeholder (use skills.json)`);
+        if (!this.files.dryRun) {
+          if (target) fs.unlinkSync(skills);
+          fs.mkdirSync(skills, { recursive: true });
+          fs.writeFileSync(marker, '');
+        }
+      }
+      await this.files.link(userSkillsJson, skillsJson, false, previewContent);
+    }
+  }
+
   private async shared(uninstall: boolean) {
     await this.component('agents', () => new Agents(this.files, this.profile, this.homes).apply(uninstall));
     await this.component('skills', () => uninstall ? this.skills.uninstall() : this.skills.install());
@@ -444,10 +518,7 @@ export class Installer {
     await this.component('nvim', () => this.nvim(uninstall));
     // Each machine builds Android for its own emulator ABI; Gradle writes nothing else to this file.
     await this.component('gradle', () => this.link(`${this.profile}/gradle.properties`, '.gradle/gradle.properties', uninstall));
-    // T3 Code refuses a symlinked theme file but follows a symlinked themes
-    // directory, so the directory is the link. Themes published on either
-    // machine land in the repo.
-    await this.component('t3code', () => this.link('shared/t3code/themes', '.t3/userdata/themes', uninstall));
+    await this.component('t3code', () => this.t3codeConfig(uninstall));
     if (!uninstall) for (const name of ['ghostty', 'yazi', 'ssh']) this.files.log('skip', `shared/${name} is excluded from the default install`);
   }
 

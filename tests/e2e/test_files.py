@@ -102,14 +102,31 @@ class FilesTests(CliTestCase):
         # T3 Code skips a symlinked theme file, so only the directory may be a link.
         theme = self.write('shared/t3code/themes/harbor.json', '{"name": "Harbor"}\n')
         themes = self.home / '.t3/userdata/themes'
+        user_skills = self.home / '.gemini/config/skills'
+        user_skills.mkdir(parents=True)
+        user_skills_json = self.home / '.gemini/config/skills.json'
+        profile_config = self.home / '.t3/userdata/providers/antigravity/abc123/config'
+        profile_config.mkdir(parents=True)
+        profile_skills = profile_config / 'skills'
+        profile_skills_json = profile_config / 'skills.json'
         for profile in ['macos', 'omarchy']:
             with self.subTest(profile=profile):
                 self.env['DONNES_CONFIGS_PROFILE'] = profile
+                if not profile_skills.is_symlink():
+                    profile_skills.symlink_to(user_skills, target_is_directory=True)
                 self.cli('--only', 't3code')
                 self.assertEqual(themes.resolve(), theme.parent)
                 self.assertFalse((themes / 'harbor.json').is_symlink())
+                self.assertFalse(user_skills_json.is_symlink())
+                self.assertEqual(json.loads(user_skills_json.read_text()), {'entries': [{'path': str(user_skills)}]})
+                self.assertFalse(profile_skills.is_symlink())
+                self.assertTrue((profile_skills / '.keep').is_file())
+                self.assertEqual(profile_skills_json.readlink(), user_skills_json)
                 self.cli('uninstall', '--only', 't3code')
                 self.assertFalse(themes.exists())
+                self.assertFalse(user_skills_json.exists())
+                self.assertFalse(profile_skills.exists())
+                self.assertFalse(profile_skills_json.is_symlink())
 
     def test_marker_blocks_are_idempotent_and_uninstall_preserves_user_content(self):
         self.write('macos/zshrc', '# zsh')
