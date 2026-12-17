@@ -266,6 +266,51 @@ Tooltips should delay before appearing to prevent accidental activation. But onc
 }
 ```
 
+### Eliminate dead zones between menu and tab items
+
+When interactive items in a vertical menu, sidebar nav, or horizontal tab bar are separated by a `gap`, the pixels between them become dead zones — the cursor flickers back to default and clicks in the gap do nothing. Keep the visual gap, and bridge `var(--gap)` with an invisible `::before` pseudo-element using CSS logical properties (automatically RTL-safe):
+
+```css
+/* Vertical list (menus, sidebars) */
+ul {
+  --gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+li > a {
+  position: relative;
+}
+
+li + li > a::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: var(--gap);
+}
+```
+
+For horizontal lists (segmented controls, tab bars), swap to the inline axis:
+
+```css
+/* Horizontal list (tabs, segmented controls) */
+li > a {
+  position: relative;
+}
+
+li + li > a::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: var(--gap);
+}
+```
+
+Target `li + li` (or `:not(:first-child)`) so only interior gaps are bridged without bleeding past the first item. The same pattern applies to `button`, `[role="menuitem"]`, and `[role="tab"]` — avoid `overflow: hidden` on the interactive element itself or it will clip the bridge.
+
 ### Use CSS transitions over keyframes for interruptible UI
 
 CSS transitions can be interrupted and retargeted mid-animation. Keyframes restart from zero. For any interaction that can be triggered rapidly (adding toasts, toggling states), transitions produce smoother results.
@@ -674,3 +719,4 @@ When reviewing UI code, check for:
 | Motion `x`/`y` props under load (pre-14.2) | Upgrade to 14.2+, or use `transform: "translateX()"`             |
 | Same enter/exit transition speed           | Make exit faster than enter (e.g., enter 2s, exit 200ms)         |
 | Elements all appear at once                | Add stagger delay (30-80ms between items)                        |
+| Dead zones in gaps between menu/tab items  | Bridge `var(--gap)` with an absolute `::before` on `li + li`     |
