@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""upload-proof: prepare and upload PR proof media to Cloudflare R2 (donnes-files).
+
+  upload-proof <file> [--repo <name>] [--name <stem>] [--alt <text>]
+                      [--poster <path>] [--poster-at <seconds>] [--dry-run]
+
+Uploads screenshots and screen recordings under repos/<repo>/ in the
+`donnes-files` bucket, verifies every URL returns HTTP 200, and prints the
+ready-to-paste GitHub Markdown to stdout (progress goes to stderr).
+
+Images (.png, .jpg, .jpeg, .webp, .gif) upload directly:
+  ![<alt>](https://files.donnes.dev/repos/<repo>/<file>)
+
+Videos (.mp4, .mov, .webm, .mkv, .m4v) are normalized to web-ready H.264
+yuv420p .mp4 (+faststart) paired with a .png poster frame, because GitHub
+Markdown does not play external R2 videos inline:
+  [![<alt>](https://files.donnes.dev/repos/<repo>/<stem>-poster.png)](https://files.donnes.dev/repos/<repo>/<stem>.mp4)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BUCKET = "donnes-files"
+BASE_URL = "https://files.donnes.dev"
+
+IMAGE_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
+VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
+
+
+def fail(message: str, code: int = 1) -> None:
+    print(f"upload-proof: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def info(message: str) -> None:
+    print(f"upload-proof: {message}", file=sys.stderr)
+
+
+def run(cmd: list[str], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(cmd, text=True, capture_output=True)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        suffix = f": {detail}" if detail else ""
+        fail(f"{cmd[0]} failed (exit {result.returncode}){suffix}")
+    return result
+
+
+def parse_repo_name(raw: str) -> str:
+    value = raw.strip().rstrip("/")
+    if value.endswith(".git"):
+        value = value[:-4]
+    if "://" in value:
+        value = value.rsplit("/", 1)[-1]
+    elif ":" in value and "/" in value:
+        value = value.rsplit("/", 1)[-1]
+    elif "/" in value:
+        parts = value.split("/")
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            fail(f"invalid --repo value: {raw!r}", code=2)
+        value = parts[1]
+    if not value or value in {".", ".."} or not re.fullmatch(r"[A-Za-z0-9._-]+", value):
+        fail(f"invalid repo name: {raw!r}", code=2)
+    return value
+
+
+def detect_repo() -> str:
+    result = subprocess.run(
+        ["git", "remote", "get-url", "origin"],
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        fail("could not detect repo from git origin; pass --repo <name>", code=2)
+    return parse_repo_name(result.stdout.strip())
+
+
+def file_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:8]
+
+
+def sanitize_stem(raw: str) -> str:
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", raw.strip()).strip("-.")
+    if not stem or stem in {".", ".."}:
+        fail(f"invalid object name: {raw!r}", code=2)
+    return stem
+
+
+def resolve_stem(source: Path, explicit_name: str | None) -> str:
+    if explicit_name is not None:
+        candidate = explicit_name.strip()
+        lower = candidate.lower()
+        for ext in (*IMAGE_TYPES.keys(), *VIDEO_EXTS):
+            if lower.endswith(ext):
+                candidate = candidate[: -len(ext)]
+                break
+        if "/" in candidate or "\\" in candidate or ".." in candidate:
+            fail(f"--name must be a file stem, not a path: {explicit_name!r}", code=2)
+        return sanitize_stem(candidate)
+    base = sanitize_stem(source.stem.lower())
+    short_hash = file_hash(source)
+    if base.endswith(f"-{short_hash}"):
+        return base
+    return f"{base}-{short_hash}"
+
+
+def require_binary(name: str) -> None:
+    if shutil.which(name) is None:
+        fail(f"required command not found on PATH: {name}")
+
+
+def probe_video(source: Path) -> tuple[bool, bool, float]:
+    """Return (already_web_mp4, has_audio, duration_seconds)."""
+    result = run([
+        "ffprobe",
+        "-v", "error",
+        "-print_format", "json",
+        "-show_format",
+        "-show_streams",
+        str(source),
+    ], capture=True)
+    data = json.loads(result.stdout or "{}")
+    streams = data.get("streams", [])
+    video = next((s for s in streams if s.get("codec_type") == "video"), None)
+    if video is None:
+        fail(f"no video stream found in {source}")
+    has_audio = any(s.get("codec_type") == "audio" for s in streams)
+    already_web_mp4 = (
+        source.suffix.lower() == ".mp4"
+        and video.get("codec_name") == "h264"
+        and video.get("pix_fmt") == "yuv420p"
+    )
+    raw_duration = data.get("format", {}).get("duration") or video.get("duration") or 0
+    try:
+        duration = float(raw_duration)
+    except (TypeError, ValueError):
+        duration = 0.0
+    return already_web_mp4, has_audio, duration
+
+
+def prepare_video(source: Path, workdir: Path, poster_override: Path | None, poster_at: float | None) -> tuple[Path, Path]:
+    require_binary("ffmpeg")
+    require_binary("ffprobe")
+    already_web_mp4, has_audio, duration = probe_video(source)
+
+    mp4_out = workdir / "proof.mp4"
+    if already_web_mp4:
+        info("remuxing H.264 MP4 with +faststart")
+        run([
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(source),
+            "-c", "copy",
+            "-movflags", "+faststart",
+            str(mp4_out),
+        ])
+    else:
+        info("transcoding video to H.264 yuv420p MP4")
+        cmd = [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(source),
+            "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+            "-c:v", "libx264",
+            "-pix_fmt", "yuv420p",
+            "-crf", "22",
+            "-preset", "veryfast",
+        ]
+        if has_audio:
+            cmd.extend(["-c:a", "aac"])
+        else:
+            cmd.append("-an")
+        cmd.extend(["-movflags", "+faststart", str(mp4_out)])
+        run(cmd)
+
+    poster_out = workdir / "poster.png"
+    if poster_override is not None:
+        if poster_override.suffix.lower() == ".png":
+            shutil.copy2(poster_override, poster_out)
+        else:
+            run([
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(poster_override),
+                "-frames:v", "1",
+                str(poster_out),
+            ])
+    else:
+        if poster_at is not None:
+            timestamp = max(0.0, poster_at)
+        elif duration > 0.2:
+            timestamp = min(1.0, duration * 0.5)
+        else:
+            timestamp = 0.0
+        if timestamp > 0:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error",
+                    "-ss", f"{timestamp:.3f}",
+                    "-i", str(mp4_out),
+                    "-frames:v", "1",
+                    str(poster_out),
+                ],
+                text=True,
+                capture_output=True,
+            )
+        if not poster_out.exists() or poster_out.stat().st_size == 0:
+            run([
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(mp4_out),
+                "-frames:v", "1",
+                str(poster_out),
+            ])
+    if not poster_out.exists() or poster_out.stat().st_size == 0:
+        fail("failed to generate poster frame")
+    return mp4_out, poster_out
+
+
+def upload_object(key: str, file_path: Path, content_type: str) -> str:
+    info(f"uploading {key} ({content_type})")
+    run([
+        "cf", "r2", "objects", "put", key,
+        "--bucket-name", BUCKET,
+        "--file", str(file_path),
+        "--content-type", content_type,
+    ])
+    url = f"{BASE_URL}/{key}"
+    verify_url(url)
+    return url
+
+
+def verify_url(url: str) -> None:
+    info(f"verifying {url}")
+    result = subprocess.run(
+        ["curl", "-fsS", "--head", "--retry", "2", "--retry-delay", "1", url],
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode == 0:
+        return
+    # Some CDN edges reject HEAD; fall back to a 1-byte range GET.
+    fallback = subprocess.run(
+        ["curl", "-fsS", "-r", "0-0", "-o", "/dev/null", "--retry", "2", "--retry-delay", "1", url],
+        text=True,
+        capture_output=True,
+    )
+    if fallback.returncode != 0:
+        detail = (fallback.stderr or result.stderr or "").strip()
+        fail(f"uploaded URL did not load ({url}): {detail}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="upload-proof",
+        description="Prepare and upload PR proof media to donnes-files R2 and print GitHub Markdown.",
+    )
+    parser.add_argument("file", help="Path to a screenshot or screen recording")
+    parser.add_argument("--repo", help="Repository name for repos/<repo>/ (defaults to git origin)")
+    parser.add_argument("--name", help="Explicit file stem in R2 (omits automatic content hash)")
+    parser.add_argument("--alt", help="Markdown alt text")
+    parser.add_argument("--poster", help="Custom poster image for a video recording")
+    parser.add_argument("--poster-at", type=float, help="Timestamp in seconds for auto-extracted video poster")
+    parser.add_argument("--dry-run", action="store_true", help="Print planned keys and Markdown without uploading")
+    args = parser.parse_args()
+
+    source = Path(args.file).expanduser()
+    if not source.is_file():
+        fail(f"file not found: {source}", code=2)
+
+    ext = source.suffix.lower()
+    is_image = ext in IMAGE_TYPES
+    is_video = ext in VIDEO_EXTS
+    if not is_image and not is_video:
+        supported = ", ".join(sorted((*IMAGE_TYPES.keys(), *VIDEO_EXTS)))
+        fail(f"unsupported file type {ext!r}; supported: {supported}", code=2)
+
+    poster_override: Path | None = None
+    if args.poster:
+        if not is_video:
+            fail("--poster is only valid for video files", code=2)
+        poster_override = Path(args.poster).expanduser()
+        if not poster_override.is_file():
+            fail(f"poster file not found: {poster_override}", code=2)
+    if args.poster_at is not None and not is_video:
+        fail("--poster-at is only valid for video files", code=2)
+
+    repo = parse_repo_name(args.repo) if args.repo else detect_repo()
+    stem = resolve_stem(source, args.name)
+
+    if is_image:
+        key = f"repos/{repo}/{stem}{ext}"
+        url = f"{BASE_URL}/{key}"
+        alt = (args.alt or stem).replace("]", "")
+        markdown = f"![{alt}]({url})"
+        if args.dry_run:
+            info(f"dry-run: would upload {source} -> {key} ({IMAGE_TYPES[ext]})")
+            print(markdown)
+            return
+        require_binary("cf")
+        require_binary("curl")
+        upload_object(key, source, IMAGE_TYPES[ext])
+        print(markdown)
+        return
+
+    mp4_key = f"repos/{repo}/{stem}.mp4"
+    poster_key = f"repos/{repo}/{stem}-poster.png"
+    mp4_url = f"{BASE_URL}/{mp4_key}"
+    poster_url = f"{BASE_URL}/{poster_key}"
+    alt = (args.alt or f"Watch recording: {stem}").replace("]", "")
+    markdown = f"[![{alt}]({poster_url})]({mp4_url})"
+
+    if args.dry_run:
+        info(f"dry-run: would upload MP4 -> {mp4_key} and poster -> {poster_key}")
+        print(markdown)
+        return
+
+    require_binary("cf")
+    require_binary("curl")
+    with tempfile.TemporaryDirectory(prefix="upload-proof-") as tmp:
+        mp4_path, poster_path = prepare_video(source, Path(tmp), poster_override, args.poster_at)
+        upload_object(mp4_key, mp4_path, "video/mp4")
+        upload_object(poster_key, poster_path, "image/png")
+    print(markdown)
+
+
+if __name__ == "__main__":
+    main()

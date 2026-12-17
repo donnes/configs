@@ -44,6 +44,7 @@ EMPTY_STATE = {
     'hyperframes': {'downloads': 0},
     'paper': {'downloads': 0},
     'android': {'checksum': None, 'downloads': 0, 'installs': []},
+    'r2': {'objects': {}, 'failHead': False},
 }
 
 

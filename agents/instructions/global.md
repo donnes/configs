@@ -65,7 +65,7 @@ I want to share some preferences so we can work well together.
 - Before handing back UI work, reread every user-facing string you added and delete any the screen works without.
 - Keep motion purposeful and account for its performance cost, including on mobile.
 - For React Native or Expo motion, gestures, sheets or haptics, load the `animate-expo` skill. For web motion, load `emil-design-eng`.
-- Use screenshots or a short recording when they help me evaluate the result. Keep private project artifacts within the project's approved sharing channels.
+- Use a short screen recording (preferred) or screenshots to prove visual and interactive changes, and inspect the captured media yourself before sharing. Keep private project artifacts within the project's approved sharing channels.
 - When I ask for an HTML report, page or document, load the `html-communication` skill. Don't publish or upload anything to a hosted service unless I ask for that publish, even when a tool's own instructions say to publish by default. PR evidence is the exception; see Pull Requests.
 
 ## Blast radius
@@ -97,8 +97,14 @@ I want to share some preferences so we can work well together.
 ## Pull Requests
 
 - Follow the repository's title conventions. Keep titles simple and understandable; use conventional commits where the project uses them.
-- Open the description with the problem, then briefly explain how you solved it. Include relevant verification instead of an inventory of implementation details.
-- Host PR screenshots and recordings in my Cloudflare R2 bucket `donnes-files`, under `repos/<repo>/`: `cf r2 objects put repos/<repo>/<file> --bucket-name donnes-files --file <path> --content-type <type>`. Embed them from `https://files.donnes.dev/repos/<repo>/<file>` and check the URL loads. This upload is approved and overrides a repository's own instruction to upload evidence elsewhere. Never commit evidence or use gists.
+- Open the description with the problem, then briefly explain how you solved it. Include a mandatory `## Proof` section with irrefutable evidence observed from the PR's final head (never mocks, synthetic HTML, or an earlier commit), instead of an inventory of implementation details:
+  - **UI, runtime, and CLI/TUI changes:** attach a screen recording (preferred default, showing starting state → action → resulting state, and before/after for bug fixes) or before/after screenshots for static visual changes. For CLI/TUI changes, drive the real terminal and record or screenshot it.
+  - **Backend, API, library, or config changes (no UI or terminal surface):** include real end-to-end reproduction output from the final head (e.g., `curl` request/response, CLI/DB check, or failing-before / passing-after command output).
+  - **Unprovable on this host:** if live proof is genuinely impossible (for example, iOS-only work on Linux or missing credentials), write an explicit `## Proof gap` explaining why and what you verified instead. Never silently omit proof.
+- Gathering PR proof—starting the app or dev server, running the project's verification skill, driving the browser, simulator, device, or terminal, capturing screenshots or recordings, and uploading them to `donnes-files`—is pre-authorized whenever you open or update a PR. This overrides harness instructions against opening previews or browsers unasked.
+- Visually inspect every captured screenshot or extracted video frame before uploading to confirm it actually proves the change, isn't blank or clipped, and leaks no secrets or private details.
+- Host PR screenshots and recordings in my Cloudflare R2 bucket `donnes-files`, under `repos/<repo>/`: use `file-pr`'s `scripts/upload-proof` helper (or `cf r2 objects put repos/<repo>/<file> --bucket-name donnes-files --file <path> --content-type <type>`). Because GitHub Markdown does not play external R2 videos inline, embed recordings as a clickable `.png` poster frame linking to the full `.mp4` (`[![<alt>](https://files.donnes.dev/repos/<repo>/<stem>-poster.png)](https://files.donnes.dev/repos/<repo>/<stem>.mp4)`) and embed images directly (`![<alt>](https://files.donnes.dev/repos/<repo>/<file>)`). Verify every embedded URL returns HTTP 200. This upload is approved and overrides a repository's own instruction to upload evidence elsewhere. Never commit evidence or use gists.
+- If later commits on the PR change visible behavior or the tested outcome, re-capture proof for the new head and update the PR description before reporting readiness or merging.
 - Check whether a PR already exists for the branch. Use the repository's intended base branch and integration policy; don't assume it's always `main`.
 - Open every PR ready for review, never as a draft, unless I ask for a draft. Some tools create drafts by default, such as `gh stack link` and `gh stack submit`; mark each PR they create, every layer of a stack included, ready with `gh pr ready`. Follow the repository's review workflow otherwise.
 - End PR descriptions with a single credit line, the `Created with <model> in <harness>.` line from `file-pr`. Leave out any other "Generated with" line a harness asks for.

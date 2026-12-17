@@ -44,7 +44,10 @@ for PR state (`repos/<owner>/<repo>/pulls/<n>`) and checks
 - Read `.macroscope/check-run-agents/*.md` when present before replying to
   Macroscope. Treat CodeRabbit as advisory and never wait for it.
 - Fix real issues within scope and verify each fix before pushing. Prefer
-  deleting or narrowing code. Ask before materially expanding the PR.
+  deleting or narrowing code. Ask before materially expanding the PR. If a fix
+  changes visible behavior or the verified outcome, re-capture proof for the
+  new head (via `file-pr`'s `scripts/upload-proof` for recordings/screenshots)
+  and update the PR's `## Proof` section.
 - Use `leaving-pr-comments` for replies. Resolve fixed or dismissed bot
   threads with evidence. Never dismiss a human review or resolve a human
   reviewer's thread.

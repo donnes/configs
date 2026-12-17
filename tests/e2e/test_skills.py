@@ -1,8 +1,11 @@
 """Skills: the shared, OS and command-center collections, remove-skill and the old skills lockfile link."""
+import os
 import shutil
+import subprocess
 import unittest
+from pathlib import Path
 
-from harness import CliTestCase
+from harness import CliTestCase, ROOT
 
 
 class SkillCollectionTests(CliTestCase):
@@ -204,6 +207,85 @@ class RemoveSkillTests(CliTestCase):
     def test_no_names_without_terminal_gives_clear_error(self):
         result = self.fails('remove-skill')
         self.assertIn('requires a terminal', result.stderr)
+
+
+class UploadProofTests(CliTestCase):
+    SCRIPT = ROOT / 'agents/skills/engineering/file-pr/scripts/upload-proof'
+
+    def setUp(self):
+        super().setUp()
+        self.double(self.bin / 'cf', 'cf')
+        self.git('init', '-q')
+        self.git('remote', 'add', 'origin', 'git@github.com:donnes/demo-app.git')
+        self.media_bin = self.sandbox / 'media-bin'
+        self.media_bin.mkdir()
+        for tool in ('ffmpeg', 'ffprobe', 'python3'):
+            found = shutil.which(tool)
+            if found:
+                (self.media_bin / tool).symlink_to(found)
+        self.env['PATH'] = os.pathsep.join([self.env['PATH'], str(self.media_bin)])
+
+    def run_upload(self, *args, code=0):
+        result = subprocess.run([str(self.SCRIPT), *args], cwd=self.repo, env=self.env,
+                                capture_output=True, text=True, timeout=60)
+        if code is not None:
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return result
+
+    def test_uploads_screenshot_with_auto_repo_and_content_hash(self):
+        image = self.sandbox / 'Screen Shot.png'
+        image.write_bytes(b'\x89PNG\r\n\x1a\n' + b'\x00' * 32)
+        dry = self.run_upload(str(image), '--dry-run')
+        self.assertEqual(self.state['r2']['objects'], {})
+        self.assertRegex(dry.stdout.strip(), r'^!\[screen-shot-[0-9a-f]{8}\]\(https://files\.donnes\.dev/repos/demo-app/screen-shot-[0-9a-f]{8}\.png\)$')
+
+        result = self.run_upload(str(image), '--alt', 'After fix')
+        self.assertRegex(result.stdout.strip(), r'^!\[After fix\]\(https://files\.donnes\.dev/repos/demo-app/screen-shot-[0-9a-f]{8}\.png\)$')
+        objects = self.state['r2']['objects']
+        self.assertEqual(len(objects), 1)
+        key, meta = next(iter(objects.items()))
+        self.assertRegex(key, r'^donnes-files/repos/demo-app/screen-shot-[0-9a-f]{8}\.png$')
+        self.assertEqual(meta['contentType'], 'image/png')
+        self.assertEqual(meta['size'], image.stat().st_size)
+
+    def test_uploads_video_as_mp4_with_poster_and_range_fallback(self):
+        if not (self.media_bin / 'ffmpeg').exists() or not (self.media_bin / 'ffprobe').exists():
+            self.skipTest('ffmpeg/ffprobe not installed on host')
+        video = self.sandbox / 'capture.mov'
+        # Odd dimensions exercise the even-padding filter needed by libx264/yuv420p.
+        subprocess.run(
+            [str(self.media_bin / 'ffmpeg'), '-y', '-v', 'error', '-f', 'lavfi',
+             '-i', 'color=c=blue:s=321x241:d=0.6', '-pix_fmt', 'yuv444p', str(video)],
+            check=True,
+        )
+        self.boundary(r2={'failHead': True})
+        result = self.run_upload(str(video), '--repo', 'donnes/my-repo', '--name', 'pr-42-flow', '--alt', 'Login flow')
+        self.assertEqual(
+            result.stdout.strip(),
+            '[![Login flow](https://files.donnes.dev/repos/my-repo/pr-42-flow-poster.png)](https://files.donnes.dev/repos/my-repo/pr-42-flow.mp4)',
+        )
+        objects = self.state['r2']['objects']
+        self.assertEqual(set(objects), {
+            'donnes-files/repos/my-repo/pr-42-flow.mp4',
+            'donnes-files/repos/my-repo/pr-42-flow-poster.png',
+        })
+        self.assertEqual(objects['donnes-files/repos/my-repo/pr-42-flow.mp4']['contentType'], 'video/mp4')
+        self.assertEqual(objects['donnes-files/repos/my-repo/pr-42-flow-poster.png']['contentType'], 'image/png')
+        self.assertGreater(objects['donnes-files/repos/my-repo/pr-42-flow.mp4']['size'], 0)
+        self.assertGreater(objects['donnes-files/repos/my-repo/pr-42-flow-poster.png']['size'], 0)
+
+    def test_rejects_unsupported_extension_and_path_traversal_name(self):
+        note = self.sandbox / 'notes.txt'
+        note.write_text('not media')
+        bad_type = self.run_upload(str(note), code=None)
+        self.assertEqual(bad_type.returncode, 2)
+        self.assertIn('unsupported file type', bad_type.stderr)
+
+        image = self.sandbox / 'shot.png'
+        image.write_bytes(b'\x89PNG\r\n\x1a\n')
+        bad_name = self.run_upload(str(image), '--name', '../escape', code=None)
+        self.assertEqual(bad_name.returncode, 2)
+        self.assertIn('must be a file stem', bad_name.stderr)
 
 
 if __name__ == '__main__':

@@ -30,7 +30,10 @@ using verified identities. Never guess email addresses.
 Recheck the source head before publishing or handing back. Account for any
 new work. Inspect the final diff against the intended base and use
 `git range-diff` after rebasing to catch dropped or altered changes.
-Independently verify the original failure and affected workflows.
+Independently verify the original failure and affected workflows on the final
+head, and attach fresh proof (recording preferred for UI/runtime/CLI, or
+end-to-end reproduction output for backend) when opening or updating the PR—do
+not rely on stale screenshots from the inherited PR.
 
 Use `file-pr` when the request includes filing or updating a PR,
 `babysit-pr` for requested monitoring, and `leaving-pr-comments` for

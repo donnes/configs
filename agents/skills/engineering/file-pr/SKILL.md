@@ -33,6 +33,43 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+## Proof (required before opening or updating)
+
+Do not open or mark a PR ready without a `## Proof` section backed by
+irrefutable evidence observed on the PR's current `HEAD` (never mocks,
+synthetic HTML, or an earlier commit):
+
+- **UI, runtime, and CLI/TUI changes:** capture a screen recording (preferred
+  default, showing starting state → action → resulting state, and before/after
+  for bug fixes) or before/after screenshots for static visual changes. For
+  CLI/TUI work, drive the real terminal and record or screenshot it.
+- **Backend, API, library, or config changes (no UI or terminal surface):**
+  include real end-to-end reproduction output (such as a `curl`
+  request/response, CLI/DB check, or failing-before / passing-after command
+  output).
+- **Unprovable on this host:** if live proof is genuinely impossible (for
+  example, iOS-only work on Linux or missing credentials), include an explicit
+  `## Proof gap` explaining why and what was verified instead. Never silently
+  omit proof.
+
+Inspect every captured screenshot or extracted video frame yourself before
+uploading to confirm it actually proves the change, isn't blank or clipped,
+and leaks no secrets or private details.
+
+Upload screenshots and recordings to `donnes-files` under `repos/<repo>/` with
+this skill's `scripts/upload-proof` helper by absolute path:
+
+```bash
+upload-proof <file> [--repo <name>] [--name <stem>] [--alt <text>]
+```
+
+It normalizes video to web-ready `.mp4` paired with a `.png` poster frame,
+uploads to R2, verifies HTTP 200 on every URL, and prints ready-to-paste
+Markdown (`[![<alt>](...poster.png)](....mp4)` for recordings,
+`![<alt>](...)` for images). Never commit evidence or use gists. When updating
+an existing PR whose behavior or visible output changed, re-capture proof for
+the new head and update the PR body.
+
 End the description with the public model name and harness that made the
 changes, for example `Created with <model> in <harness>.` Include subagent
 models that wrote part of the change. Use the model name the harness reports.

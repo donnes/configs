@@ -159,9 +159,11 @@ worded.
 - Never open a PR unless the person you're working for asks.
 - Conventional commit titles in plain language, with a real example scoped to
   this repo.
-- The body states the problem, then the fix, then how it was verified.
-- UI changes need before and after images, and motion needs a short video.
-  Say where evidence is hosted; never commit it.
+- The body states the problem, then the fix, then a mandatory `## Proof`
+  section observed on the final head.
+- UI, runtime, and CLI/TUI changes need a screen recording (preferred) or
+  before/after screenshots; backend changes need real end-to-end output (such
+  as `curl` or CLI/DB checks). Say where evidence is hosted; never commit it.
 - One request is one PR.
 
 ### Documentation

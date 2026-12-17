@@ -150,7 +150,34 @@ def t3_appimage(tag):
     return f'T3-Code-{tag[1:]}-x86_64.AppImage'
 
 
+FILES_CDN = 'https://files.donnes.dev/'
+
+
+def cf():
+    if (len(args) == 10 and args[:3] == ['r2', 'objects', 'put']
+            and args[4] == '--bucket-name' and args[6] == '--file' and args[8] == '--content-type'):
+        key, bucket, source, content_type = args[3], args[5], Path(args[7]), args[9]
+        if not source.is_file():
+            done(1, err=f'Error: file not found: {source}')
+        state['r2']['objects'][f'{bucket}/{key}'] = {'contentType': content_type, 'size': source.stat().st_size}
+        done(out=json.dumps({'key': key, 'bucket': bucket, 'size': source.stat().st_size}))
+    unexpected()
+
+
 def curl():
+    if args[-1:] and args[-1].startswith(FILES_CDN):
+        key = args[-1][len(FILES_CDN):]
+        exists = f'donnes-files/{key}' in state['r2']['objects']
+        if args[:-1] == ['-fsS', '--head', '--retry', '2', '--retry-delay', '1']:
+            if state['r2']['failHead']:
+                done(22, err='curl: (22) The requested URL returned error: 405')
+            if exists:
+                done()
+            done(22, err='curl: (22) The requested URL returned error: 404')
+        if args[:-1] == ['-fsS', '-r', '0-0', '-o', '/dev/null', '--retry', '2', '--retry-delay', '1']:
+            if exists:
+                done()
+            done(22, err='curl: (22) The requested URL returned error: 404')
     if args == ['-fsSL', ANDROID_REPOSITORY + 'repository2-3.xml']:
         done(out=android_manifest())
     if len(args) == 4 and args[:2] == ['-fsSL', '-o'] and args[3] == ANDROID_REPOSITORY + ANDROID_TOOLS:
@@ -356,6 +383,6 @@ def update_desktop_database():
     done()
 
 
-handlers = {'brew': brew, 'curl': curl, 'gh': gh, 'systemctl': systemctl, 'launchctl': launchctl,
+handlers = {'brew': brew, 'cf': cf, 'curl': curl, 'gh': gh, 'systemctl': systemctl, 'launchctl': launchctl,
             'mise': mise, 'npx': npx, 'vp': vp, 'sdkmanager': sdkmanager, 'update-desktop-database': update_desktop_database}
 handlers.get(name, packages)()
