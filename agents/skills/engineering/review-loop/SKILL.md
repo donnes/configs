@@ -6,22 +6,23 @@ description: Use when the user says "review loop".
 # review-loop
 
 This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - Astra reviews your code, Grok
-checks Astra's review, and you fix what survives, in a loop.
+sometimes after) filing a pull request. tl;dr - Astra reviews your code, Neon
+counter-reviews Astra's review, and you fix what survives, in a loop.
 
 Make the most minimal possible changes to appease the reviewers. Be careful
 of scope creep and don't be scared to push back.
 
 ## Budget
 
-- Default: 3 rounds total. A round is one Astra review and one Grok check of
-  it. Round 1 is full. Later rounds check only changed code and open findings.
+- Default: 3 rounds total. A round is one Astra review and one Neon
+  counter-review of it. Round 1 is full. Later rounds check only changed code
+  and open findings.
 - Extend to 5 only for security, permissions, auth, data loss, or
   state/concurrency, while a blocker or should stays open with evidence. Or when
   the user asks.
 - Stop early if a round returns only nits. Declined nits and comment,
   doc, or format-only fixes need no new round.
-- One Astra and one Grok per round. Neither may start subagents or reviewers.
+- One Astra and one Neon per round. Neither may start subagents or reviewers.
 - Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
 
 ## 1. Scope
@@ -45,26 +46,27 @@ missing or pre-failing checks in the brief.
 
 ## 2. Run the reviewers
 
-Each round runs Astra 6.3 High, then Grok 4.7 High on Astra's reply. Only
-Grok's reply comes back to this thread as the round's result. Use other
-models only when the user names them.
+Each round runs Astra 6.3 High Fast, then Gemini 4 Neon High as counter
+reviewer on Astra's reply. Only Neon's reply comes back to this thread as the
+round's result. Use other models only when the user names them.
 
 In T3, call `orchestrator_capabilities` to resolve both models. Astra runs on
-the `codex` provider as `gpt-6.3-astra` with `reasoningEffort: high`. Grok
-runs on the `cursor` provider (Grok Build) as `grok-4.7` with
-`reasoning_effort: high`. Start each with `delegate_task` (`role: "review"`,
-`mode: "async"`), Astra first and Grok once Astra's reply is in. Save each
-`taskId`. New `clientRequestId` per task. `childThreadId` is storage, not the
-next target. Do not use `t3_thread_send`, `create_threads`, or
+the `codex` provider as `gpt-6.3-astra` with `reasoningEffort: high` and
+`serviceTier: priority` (Fast). Neon runs on the `antigravity` provider as
+`gemini-4-neon` with `thought_level: high`. Start each with `delegate_task`
+(`role: "review"`, `mode: "async"`), Astra first and Neon once Astra's reply is
+in. Save each `taskId`. New `clientRequestId` per task. `childThreadId` is
+storage, not the next target. Do not use `t3_thread_send`, `create_threads`, or
 `t3_thread_launch` for review.
 
 In Monocode, use the `app` CLI whose path is in your context. It appears in a
 Mono and in a thread whose message started with `/operator`. Without it, tell
 the user to resend the request starting with `/operator`, and stop. Resolve
 both models with `models.list`, then `sessions.start` one session per model with
-its `harness`, `model`, high effort and `"runtimeMode": "read-only"`. Keep both
-session IDs. Add to each brief: "Reply in one final message under 6,000
-characters." `sessions.read` returns only the last message and caps it there.
+its `harness`, `model`, high effort (plus the fast tier for Astra) and
+`"runtimeMode": "read-only"`. Keep both session IDs. Add to each brief: "Reply
+in one final message under 6,000 characters." `sessions.read` returns only the
+last message and caps it there.
 In a Mono, set `"notifyOnComplete": true` and end your turn. Elsewhere, run
 `../council/scripts/monocode-wait <cli> <id>` from this skill's directory as a
 foreground command, and run it again if it exits 3. That script is the one
@@ -72,7 +74,7 @@ exception to "do not poll" below. Read each reply with `sessions.read` and
 `"maxChars": 6000`.
 
 If T3 tools are not listed, try one direct capability call. Outside T3 and
-Monocode, use native subagents that run Astra and Grok and keep their IDs.
+Monocode, use native subagents that run Astra and Neon and keep their IDs.
 In Claude Code, use a custom subagent only if it is set up to run that model.
 If no route runs either model, report the blocker. Do not substitute a model.
 
@@ -96,28 +98,29 @@ VERDICT: APPROVE or CHANGES
 A1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
 ```
 
-Grok's brief:
+Neon's brief:
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
-Another reviewer, Astra, reviewed this change. Check each Astra finding
-against the code. Confirm it, reject it with evidence (file:line, test,
-output), or correct its severity or fix. Check whether Astra's verdict
-holds. Add a finding only for a blocker or should Astra missed.
+You are the counter reviewer. Another reviewer, Astra, reviewed this change.
+Try to refute each Astra finding against the code. Confirm it only if it
+survives, reject it with evidence (file:line, test, output), or correct its
+severity or fix. Check whether Astra's verdict holds. Add a finding only for a
+blocker or should Astra missed.
 blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
 Astra's reply:
 <Astra's reply, verbatim>
 Reply:
 VERDICT: APPROVE or CHANGES
 A1 confirmed|rejected|changed [severity] <reason>. Fix: <suggestion if changed>
-G1 [blocker|should] <file>:<line> <claim>. Fix: <suggestion> (new findings only)
+N1 [blocker|should] <file>:<line> <claim>. Fix: <suggestion> (new findings only)
 ```
 
 ## 3. Answer findings
 
-Work from Grok's reply. Treat findings Grok rejected as declined unless
+Work from Neon's reply. Treat findings Neon rejected as declined unless
 you disagree after checking. Check each remaining finding and severity
 yourself. Another path, rare case, or small cost is a nit, whatever label it
 came with.
@@ -139,12 +142,12 @@ changed, or approval does not cover the current behavior diff. Use fresh
 follow up the saved native IDs. Send Astra the round 1 brief, the ledger
 (`fixed:` / `disagree:` / `declined:` + evidence), the same base diff, and the
 change since last round. Tell Astra: open ids and changed code only. Mark each
-old id `resolved` or `still open: <reason>`. Then send Grok its brief with
+old id `resolved` or `still open: <reason>`. Then send Neon its brief with
 Astra's new reply and the ledger.
 
 ## 5. Stop and ship
 
-Agreed: Grok's APPROVE on the current behavior diff, no blocker or should
+Agreed: Neon's APPROVE on the current behavior diff, no blocker or should
 open, no concern of your own. Stuck: an item stays disputed after two replies,
 or budget ends. Show both sides in 2-3 lines each. The user decides.
 Budget end is not approval.
@@ -153,10 +156,10 @@ Do not push during the loop. Push after agreement only if the user asked
 to push, ship, or update the PR. If you push to a PR, add above the model
 blurb:
 
-`Reviewed with review-loop: <N> rounds with <Astra model>, checked by <Grok model>. Verdict: approved`.
+`Reviewed with review-loop: <N> rounds with <Astra model>, counter-reviewed by <Neon model>. Verdict: approved`.
 
 Add effort only if verified.
 
 Report: rounds, models, what review changed, diff size before/after, fixed and
-declined findings with reasons, findings Grok rejected, usage if exposed
+declined findings with reasons, findings Neon rejected, usage if exposed
 (else say not), pushed or not.
