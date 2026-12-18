@@ -6,3 +6,4 @@ hex-bin
 jdk-openjdk
 jdk17-openjdk
 mkcert
+opencode-desktop
