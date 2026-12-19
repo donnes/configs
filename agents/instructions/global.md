@@ -54,9 +54,21 @@ I want to share some preferences so we can work well together.
 - When several agents work in parallel, state file ownership up front so they don't collide.
 - Keep communication direct and useful. Explain the problem and outcome before implementation details.
 
+## Skills
+
+- Picking skills is your job. I don't remember them all and won't name most of them. Before starting, match the task to your skill list and load every skill that fits. Check again when the work changes shape mid-thread.
+- A skill I name adds to the ones you pick. It doesn't replace them.
+- Start your first reply with one line naming the skills you loaded, so I can see the pick and correct it.
+- When I report something broken, slow, crashing or failing and the cause isn't plain from a first read, load `diagnosing-bugs` before changing code.
+- Opening a PR by any route, including a stacked PR or a tool that creates it for you, load `file-pr` first.
+- Bigger work gets more than one pass:
+  - The first attempt would lock in a shape that's costly to change, such as a new architecture, a data model or a major UI direction: `arena`. This is worth the extra agents.
+  - A change to shared code, a public interface or anything with many callers: `blast-radius` before it ships.
+  - A big task I describe in a line or two: `sharpen` it first, then work from the sharper version unless it changes what I asked for.
+
 ## Visual and design work
 
-- When I ask for prototypes, or before asking me to choose between substantial UI directions, use `$prototype`. Read `~/.agents/skills/prototype/SKILL.md` directly if needed. Inspect the current screen or its snapshot, the relevant UI code and the project's design rules. Keep the surrounding app recognizable and use representative data the feature can actually show.
+- When I ask for prototypes, or before asking me to choose between substantial UI directions, load the `prototype` skill. Inspect the current screen or its snapshot, the relevant UI code and the project's design rules. Keep the surrounding app recognizable and use representative data the feature can actually show.
 - By default, put three meaningfully different, labeled options on one local HTML page, including for native apps. Follow any count I give. Make the relevant interaction work when trying it changes the decision. Use the real app and its verification skill when the choice depends on native behavior.
 - Show the options in the conversation before asking me to pick. In T3 Code, use `html_preview` then `html_render`. A text questionnaire, ASCII sketch or file path alone doesn't show me the design. Wait for my pick before implementing it unless I've asked you to choose.
 - Follow the project's design language and any references I provide.
@@ -64,7 +76,12 @@ I want to share some preferences so we can work well together.
 - Name a control for what it does, such as "Copy to Clipboard" rather than "Copy" plus a hint. Before adding helper text, a subtitle, tooltip, note or toast, fix the UI instead: rename, regroup, move or remove things until the labels say it all. Add explanatory text only for what the UI can't show: a costly or irreversible consequence, something the user must do first, or a format an input requires. Never add text that repeats a label.
 - Before handing back UI work, reread every user-facing string you added and delete any the screen works without.
 - Keep motion purposeful and account for its performance cost, including on mobile.
-- For React Native or Expo motion, gestures, sheets or haptics, load the `animate-expo` skill. For web motion, load `emil-design-eng`.
+- Load the design skills that fit before writing UI code, not after I point at a flaw:
+  - Building, changing or polishing web UI, and any web motion: `emil-design-eng`. Several elements moving together: `choreograph`. Gesture-driven or Apple-style interaction: `apple-design`.
+  - React Native or Expo motion, gestures, sheets or haptics: `animate-expo`.
+  - A new screen or component that renders user data: `break-ui` before handing it back.
+  - Adding a frontend dependency: `pick-ui-library` first.
+  - A marketing or promo visual of a product: `authentic-product-representation` for what it may claim.
 - Use a short screen recording (preferred) or screenshots to prove visual and interactive changes, and inspect the captured media yourself before sharing. Keep private project artifacts within the project's approved sharing channels.
 - When I ask for an HTML report, page or document, load the `html-communication` skill. Don't publish or upload anything to a hosted service unless I ask for that publish, even when a tool's own instructions say to publish by default. PR evidence is the exception; see Pull Requests.
 

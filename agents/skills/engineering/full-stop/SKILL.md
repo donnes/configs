@@ -1,6 +1,6 @@
 ---
 name: full-stop
-description: Trigger this if the user says 'full stop'.
+description: Take a task from its current state to a PR that is ready to merge, and never merge it. Build it, prove it, run review-loop, open the PR and watch CI. Use when the user hands over a task or an issue and wants a PR back, in any words, such as 'full stop', 'fix this and open a PR' or 'take this to a PR, don't merge'. To only open a PR for work that is already finished, use file-pr.
 ---
 
 # Full Stop
@@ -9,9 +9,9 @@ Do the same work as `full-send`, but stop with the PR ready for the user to merg
 Never merge it.
 
 Read [full-send](../full-send/SKILL.md) and follow its workflow, proof rules,
-review, and babysitting steps. An explicit "full stop" request authorizes that
-work without a separate "full send" request. That includes full-send's
-testing permission. A "full stop" request is the permission for the test
+review, and babysitting steps. A request for a ready PR, such as "full stop", authorizes that
+work without a request to merge. That includes full-send's
+testing permission. That request is the permission for the test
 methods Proof needs, even when a project file says to ask first, for
 example before computer use. Use those methods directly. Its merge
 permission does not apply. The overrides below take precedence.

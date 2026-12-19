@@ -43,7 +43,7 @@ components, and `scripts/` for what each component does.
   both machines; `macos` and `omarchy` install only on that OS; `fleet`
   installs only on the command center. `pstack` holds the skills we kept from
   Lauren Tan's pstack, adapted for T3 Code, and `personal` those tied to
-  Donald's own setup and preferences, such as clean-worktrees. We edit
+  Donald's own setup and preferences, such as html-communication. We edit
   vendored skills freely; nothing tracks their upstream, so an update is a
   fresh copy. Skill names stay unique across groups, because each installs as
   `~/.agents/skills/<name>`. `adopt` puts a new skill directly in

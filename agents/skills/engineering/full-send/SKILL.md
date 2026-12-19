@@ -1,11 +1,13 @@
 ---
 name: full-send
-description: Trigger this if the user says 'full send'.
+description: Take a task from its current state to a merged PR. Build it, prove it, run review-loop, open the PR, watch CI and merge. Use when the user hands over a task and asks for it to be merged or shipped, in any words, such as 'full send', 'fix this and merge it' or 'ship it'. When they want a PR back without the merge, use full-stop.
 ---
 
 # Full Send
 
-Use this workflow through merge only for an explicit "full send" request.
+Use this workflow through merge only when the user asked for the merge in
+their own words. "Full send" is one way to ask. Never infer the merge from
+the size or urgency of the task.
 After a rebase, you may push this task's branch with `--force-with-lease`.
 
 ## Testing permission

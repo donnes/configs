@@ -1,6 +1,6 @@
 ---
 name: test-audit
-description: Trigger this if the user says 'test audit'.
+description: Find and delete low-signal tests, the ones that check what the types already guarantee, re-assert their own mocks, only check that something mounts, or repeat a stronger test. Use when the user asks to audit, prune or cut down a test suite, or to speed up CI by removing tests, in any words, such as 'test audit'.
 ---
 
 # Test audit

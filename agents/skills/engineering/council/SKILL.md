@@ -1,6 +1,6 @@
 ---
 name: council
-description: Trigger this if the user says 'council'.
+description: Put the same request to several models from different providers in parallel, verify what they say and report where they agree and disagree. Use when the user wants more than one model's opinion on a decision, plan, design or change, in any words, such as 'council', 'ask the other models' or 'get second opinions'.
 ---
 
 # Council

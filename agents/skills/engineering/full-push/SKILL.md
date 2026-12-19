@@ -1,6 +1,6 @@
 ---
 name: full-push
-description: Trigger this if the user says 'full push'.
+description: Land a task on the default branch with no pull request. Finish it, prove it, run review-loop, push, then watch CI and the deploy. Use when the user hands over a task and asks for it to go straight to the default branch, in any words, such as 'full push' or 'do this and push it to main'. A request to push commits that are already finished is a plain git push, not this skill.
 ---
 
 # Full Push
@@ -10,8 +10,8 @@ branch without a pull request. You own it from its current state until it is
 pushed and you have seen it work there. Agents review the change instead of a
 human, so the review and proof steps carry the weight a PR review would.
 
-If the user did not ask for "full push" in some clear way, do not push to the
-default branch.
+If the user did not clearly ask for the change to go straight to the default
+branch, do not push there. "Full push" and "push it to main" both ask for it.
 
 Read [full-send](../full-send/SKILL.md). Its Testing permission, Proof and
 Asking the user sections apply here unchanged. Its PR, babysitting and merge

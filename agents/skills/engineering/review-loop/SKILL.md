@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Use when the user says "review loop".
+description: Have one model review your code change and a second model check that review, then fix what survives, in rounds. Use when the user asks for your change to be reviewed by other models before it ships, in any words, such as 'review loop' or 'get this reviewed', and when another skill calls for it. To gather several models' opinions on a question, use council.
 ---
 
 # review-loop
