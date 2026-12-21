@@ -23,7 +23,8 @@ system approvals and limits on production access and data deletion.
 1. Create a task branch if on the default branch. Make the smallest change
    that solves the user's problem.
 2. Verify every change using the proof guidance below.
-3. Run `review-loop`. Address confirmed findings and verify fixes.
+3. Run `review-loop`. Fix only what it says to fix, verify each fix, and
+   don't exceed its 3 rounds.
 4. Update against the intended base using the repo's integration policy.
    Recheck changes and use `file-pr` to open or update a ready PR with its
    required `## Proof` section covering the final head.

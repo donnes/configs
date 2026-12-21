@@ -47,8 +47,8 @@ commits to the default branch, not the branch itself.
 2. **Prove it.** Follow full-send's Proof. Run the checks CI runs before you
    push, because a failure now lands on the default branch instead of a branch
    you can throw away.
-3. **Review it.** Run `review-loop` on the local change. Fix real findings
-   and prove each fix.
+3. **Review it.** Run `review-loop` on the local change. Fix only what it says
+   to fix, prove each fix, and don't exceed its 3 rounds.
 4. **Commit.** Follow the repo's commit message conventions. Put unrelated
    changes in separate commits.
 5. **Push.** Run `git fetch origin` and rebase onto `origin/<default>`. If the

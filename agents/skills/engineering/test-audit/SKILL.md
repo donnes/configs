@@ -84,9 +84,9 @@ instead of deleting it to get green.
    affected tests. Rerun the baseline commands and compare counts and wall
    time. A failure that also happens on the baseline is not from the cut; say
    so in the report.
-5. **Review.** Run `review-loop` on the diff. Tell the reviewers the intent is
-   deleting low-signal tests, and ask it to flag keep contracts that lost
-   their only test. Restore those tests.
+5. **Review.** Run `review-loop` on the diff. State the intent as deleting
+   low-signal tests while every keep contract keeps a test, so a keep contract
+   that lost its only test is a blocker. Restore those tests.
 6. **Report.** Give the before and after table of tests and wall time per
    package, what each delete pattern removed, the tests you kept on purpose
    and why, production code removed, baseline failures, and what review
