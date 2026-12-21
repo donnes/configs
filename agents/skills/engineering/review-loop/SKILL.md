@@ -51,14 +51,14 @@ missing or pre-failing checks in the brief.
 ## 2. Run the reviewers
 
 Each round runs Astra 6.3 High Fast, then Gemini 4 Neon High and Claude Opus
-5.5 High in parallel as checkers of Astra's reply. The checkers do not see each
+5.6 High in parallel as checkers of Astra's reply. The checkers do not see each
 other's reply. Use other models only when the user names them.
 
 In T3, call `orchestrator_capabilities` to resolve the models. Astra runs on
 the `codex` provider as `gpt-6.3-astra` with `reasoningEffort: high` and
 `serviceTier: priority` (Fast). Neon runs on the `antigravity` provider as
 `gemini-4-neon` with `thought_level: high`. Opus runs on the `claudeAgent`
-provider as `claude-opus-5-5` with `effort: high`. Start each with
+provider as `claude-opus-5-6` with `effort: high`. Start each with
 `delegate_task` (`role: "review"`, `mode: "async"`), Astra first, then Neon and
 Opus together once Astra's reply is in. Save each `taskId`. New
 `clientRequestId` per task. `childThreadId` is storage, not the next target. Do
