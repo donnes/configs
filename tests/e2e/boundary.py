@@ -318,8 +318,8 @@ def launchctl():
             done(113, err=f'Could not find service "{label}" in domain for user gui: {os.getuid()}')
         exit_code = store['exits'].get(label)
         done(out=f'\tlast exit code = {"(never exited)" if exit_code is None else exit_code}')
-    if args[:1] == ['getenv'] and len(args) == 2:
-        done(out=store['env'].get(args[1], ''))
+    if args == ['print', domain]:
+        done(out='\n'.join(['\tenvironment = {', *(f'\t\t{key} => {value}' for key, value in store['env'].items()), '\t}']))
     if args[:1] == ['setenv'] and len(args) == 3:
         store['env'][args[1]] = args[2]
         done()

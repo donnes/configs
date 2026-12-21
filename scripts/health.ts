@@ -477,9 +477,11 @@ export class Health {
         this.report('warn', `launchd agent ${label} last logged a run ${ago(log.mtimeMs)}`, `job:${label}:stale`);
       } else this.report('ok', `launchd agent ${label} is loaded; last run exited 0${log ? ` ${ago(log.mtimeMs)}` : ''}`);
     }
-    if (capture('launchctl', ['getenv', 'PATH']).stdout.includes(path.join(this.miseData(), 'shims'))) {
+    // launchctl getenv answers for the caller's own domain, which over SSH is not the GUI's.
+    const guiPath = capture('launchctl', ['print', `gui/${uid}`]).stdout.match(/^\s*PATH => (.*)$/m)?.[1];
+    if (guiPath?.split(':').includes(path.join(this.miseData(), 'shims'))) {
       this.report('ok', 'GUI apps get mise shims on PATH');
-    } else this.report('warn', 'GUI apps do not have mise shims on PATH yet; log out and back in', 'gui-path');
+    } else this.report('warn', 'GUI apps do not have mise shims on PATH; run ./cli --only mise, then reopen them', 'gui-path');
   }
 
   // REA's own doctor downloads and runs its installer, so health only says

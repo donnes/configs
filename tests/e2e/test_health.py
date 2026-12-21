@@ -79,6 +79,7 @@ class HealthTests(CliTestCase):
         startup(f'export PATH="{vite}:{shadow}:$PATH"\n')
         state = self.state
         del state['launchd']['loaded']['dev.dstech.mise-prune']
+        state['launchd']['env'] = {}
         self.state_file.write_text(json.dumps(state))
         self.boundary(brew={'formulae': ['git']}, gh={'extensions': []}, vp={'mode': 'managed'},
                       mise={'doctor': 1, 'ls': {'node': [{'version': '1.0.0', 'installed': False}],
@@ -92,7 +93,7 @@ class HealthTests(CliTestCase):
         self.assertNotIn('linux-only', configured[0]['message'])
         warnings = self.warnings(report)
         for id in ['files:add managed block in ~/.zshenv', 'path:jj', 'path:npm:other',
-                   'legacy:pyenv', 'duplicate:~/.bun/bin/jj']:
+                   'legacy:pyenv', 'duplicate:~/.bun/bin/jj', 'gui-path']:
             self.assertIn(id, warnings)
         self.assertTrue([id for id in warnings if id.startswith('files:vp env off')], warnings)
         for section, words in [('Packages', ['formulae', 'mise']),
