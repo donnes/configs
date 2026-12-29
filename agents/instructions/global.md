@@ -59,7 +59,6 @@ I want to share some preferences so we can work well together.
 - Picking skills is your job. I don't remember them all and won't name most of them. Before starting, match the task to your skill list and load every skill that fits. Check again when the work changes shape mid-thread.
 - A skill I name adds to the ones you pick. It doesn't replace them.
 - Start your first reply with one line naming the skills you loaded, so I can see the pick and correct it.
-- When I report something broken, slow, crashing or failing and the cause isn't plain from a first read, load `diagnosing-bugs` before changing code.
 - Opening a PR by any route, including a stacked PR or a tool that creates it for you, load `file-pr` first.
 - Bigger work gets more than one pass:
   - The first attempt would lock in a shape that's costly to change, such as a new architecture, a data model or a major UI direction: `arena`. This is worth the extra agents.
