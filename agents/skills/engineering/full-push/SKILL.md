@@ -36,9 +36,12 @@ pushes:
   reviews.
 - Branch protection or a ruleset rejects the push. Never bypass it.
 
-Run `git status`. Commit only the files this task changed, and leave other
-local work alone. You can work on any local branch or worktree; you push its
-commits to the default branch, not the branch itself.
+Commit and push only the changes this session made. Other sessions may share
+the checkout, so record what is already there before you edit: `git status`,
+`git diff HEAD` and `git log origin/<default>..HEAD`. Leave those edits and
+commits as they are, along with any that appear while you work, unless the user
+handed them to you as part of the task. You can work on any local branch or
+worktree; you push your commits to the default branch, not the branch itself.
 
 ## Steps
 
@@ -49,12 +52,21 @@ commits to the default branch, not the branch itself.
    you can throw away.
 3. **Review it.** Run `review-loop` on the local change. Fix only what it says
    to fix, prove each fix, and don't exceed its 3 rounds.
-4. **Commit.** Follow the repo's commit message conventions. Put unrelated
-   changes in separate commits.
+4. **Commit.** Run `git add <paths>` for your new files, then
+   `git commit -- <paths>` with only your files. Never use `git add -A` or
+   `git commit -a`. Naming a path commits the whole file, so when a file also
+   holds someone else's edits, commit only your hunks from the worktree in
+   step 5. Follow the repo's commit message conventions. Put unrelated changes
+   in separate commits.
 5. **Push.** Run `git fetch origin` and rebase onto `origin/<default>`. If the
-   rebase brought in changes to the code you touched, rerun the checks. Then
-   run `git push origin HEAD:<default>`. When the push is rejected because the
-   remote moved, fetch and repeat. Never force-push the default branch.
+   checkout holds someone else's edits or unpushed commits, don't rebase, stash
+   or push from it. Add a detached worktree at `origin/<default>`, bring over
+   only your commits or hunks, push from there, then remove it. If the
+   default branch brought in changes to the code you touched, rerun the checks.
+   Before pushing, read `git log -p origin/<default>..HEAD` and confirm that
+   every commit and hunk is yours. Then run `git push origin HEAD:<default>`.
+   When the push is rejected because the remote moved, fetch and repeat. Never
+   force-push the default branch.
 6. **Watch it land.** Find the CI runs for the pushed SHA with
    `gh run list --commit <sha>`, then wait on them in the background with
    `gh run watch <id> --exit-status`. In T3 Code, wait with

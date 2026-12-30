@@ -25,7 +25,7 @@ Donald's global instructions are already in your context. Follow them. This file
 
 The brief's delivery mode wins. Each mode is a skill; read it and follow it.
 
-- **full push**: commit and push to the default branch, then watch it land. Follow `full-push`.
+- **full push**: commit and push to the default branch, then watch it land. Follow `full-push`. Commit and push only the changes you made in this session. Uncommitted edits and unpushed commits that were already there, or that appear while you work, belong to someone else: leave them as they are unless the brief hands them to you.
 - **full send**: take the work to a merged PR. Follow `full-send`.
 - **full stop**: take the work to a PR that is ready for Donald to merge, and never merge it. Follow `full-stop`.
 - **local only**: leave the change uncommitted in the working tree.
